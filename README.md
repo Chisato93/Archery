@@ -20,11 +20,11 @@ about their next training session.
 
 | Component | Technology / Target | Purpose |
 | --- | --- | --- |
-| Backend | ASP.NET | APIs, application logic, and data storage and retrieval |
-| Frontend | React Native | Mobile screens and user interactions |
+| Backend | ASP.NET Core | APIs, application logic, and data storage and retrieval |
+| Frontend | .NET MAUI | Mobile screens and user interactions |
 | Distribution | Android APK | An installable application for Android devices |
 
-The React Native app will communicate with the ASP.NET backend through
+The .NET MAUI app will communicate with the ASP.NET Core backend through
 APIs to manage schedules, records, lessons, and other application data.
 
 ## Planned Features
@@ -70,50 +70,38 @@ APIs to manage schedules, records, lessons, and other application data.
 
 ## Current Development Status
 
-The repository currently contains an initial Docker-based development
-scaffold using React/Vite and Django, adapted from Conchi.
-
-This scaffold precedes the planned transition to React Native and ASP.NET.
-The features described above are development goals and are not all
-implemented yet.
-
-The setup instructions below apply to the current scaffold.
+Docker Compose runs the ASP.NET Core API. The initial API provides a
+health endpoint. The Android frontend is a .NET MAUI project in `frontend/`.
 
 ## Running Locally
 
 Start Docker Desktop, then run the following from the project root:
 
 ```sh
-cp .env.example .env
 docker compose up --build
+curl http://localhost:8000/api/health/
 ```
 
-In Windows PowerShell, use `Copy-Item .env.example .env` instead of the first command.
+Docker Compose loads the optional root `.env` file. Copy `.env.example`
+to customize the host API port or allow specific browser origins.
 
-- Frontend: http://localhost:5173
-- API health check: http://localhost:5173/api/health/
-- Django admin: http://localhost:8000/admin/
+### Android frontend
 
-Create an administrator account:
+Install the .NET 10 SDK, Android SDK, and JDK 21. Install the MAUI Android
+workload with `dotnet workload install maui-android` if it is missing.
+
+Run these commands from the repository root. Start an Android emulator
+before running the second command.
 
 ```sh
-docker compose exec backend python manage.py createsuperuser
+dotnet build frontend/Archery.App.csproj
+dotnet build frontend/Archery.App.csproj -t:Run
 ```
 
-Stop the services with `docker compose down`.
-
-## Current Scaffold Structure
-
-- `compose.yaml`: Frontend and backend development servers with automatic source change reloading
-- `frontend/`: React, Vite, ESLint, and an `/api` backend proxy
-- `backend/`: Django, Django REST Framework, CORS, a basic admin interface, and a health check API
-- `.env.example`: Example environment variables for the project
-
-Conchi's application code, login functionality, OCR, Firebase and Supabase
-connection details, mobile projects, and actual `.env` file were not copied.
-The scaffold uses SQLite to start without an external database connection,
-with data stored in `backend/db.sqlite3`. The Docker configuration is intended
-for local development.
-
-After changing frontend dependencies, refresh the dependency volume with
-`docker compose run --rm frontend npm ci`.
+The Debug app connects to `http://10.0.2.2:8000/` on the standard Android
+emulator. With the API running, tap **Check API connection** to call
+`/api/health/`. For a physical device, pass
+`-p:ArcheryApiUrl=http://<host-lan-ip>:8000/` to the build command.
+If you change `ARCHERY_API_PORT` in `.env`, pass the matching emulator URL
+through `ArcheryApiUrl` when building the app. For Release, pass an HTTPS
+URL through the same property.

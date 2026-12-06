@@ -11,6 +11,14 @@ venv/
 *.sqlite3
 *.sqlite3-journal
 
+# ASP.NET Core build output
+/backend/Api/bin/
+/backend/Api/obj/
+
+# .NET MAUI build output
+/frontend/bin/
+/frontend/obj/
+
 # Frontend dependencies and build output
 node_modules/
 dist/
@@ -22,3 +30,8 @@ dist/
 .codex/
 .DS_Store
 Thumbs.db
+
+# Markdown and documentation
+*.[mM][dD]
+!/Docs/
+!/Docs/**
