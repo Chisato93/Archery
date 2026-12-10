@@ -6,6 +6,13 @@ Follow these steps when handling a user request.
 2. **Review the design.** Check the reviewed request against the design criteria in [design.md](design.md). If the request conflicts with those criteria, describe the conflict and outline feasible options.
 3. **Deliver the result.** Provide the requested outcome based on both reviews. Point out any decisions that require the user's input.
 
+## Code Change Approval
+
+1. **Explain the proposed change and its expected impact.** Before applying code, show what will change and why. Trace the relevant callers and dependencies, then tell the user which files, components, or flows are expected to be affected and how. Include indirect effects on shared code, API contracts, stored data, configuration, or tests where relevant. Identify which connections are confirmed and which effects are estimates or still need verification.
+2. **Ask open-ended questions.** Give the user as many questions as needed to check their understanding of the proposed behavior, why it works, and what else it can affect. Ask them to explain in their own words. Accept equivalent answers that demonstrate the required understanding.
+3. **Correct misunderstandings and reassess.** If an answer is incorrect or incomplete, explain the missing or misunderstood point using the proposed change, then ask the user to answer that question again or answer an equivalent question. Keep repeating this step until every question has been answered correctly.
+4. **Apply the approved proposal.** Wait until the user has answered every question correctly before editing project source files, staging, committing, or otherwise registering the proposed code. If a proposal changes in a way that affects earlier answers, explain the revised impact and recheck the affected questions before applying it.
+
 ## Updating Request Review Criteria
 
 When handling a request reveals a criterion that applies to future requests, add it to this document. If an existing entry covers the same subject, update that entry.
