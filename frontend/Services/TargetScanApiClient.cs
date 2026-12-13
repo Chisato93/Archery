@@ -34,7 +34,7 @@ public sealed class TargetScanApiClient : ITargetScanApiClient
         int arrowCount = Math.Clamp(options.ExpectedArrowCount, TargetScanEndpoints.MinArrows, TargetScanEndpoints.MaxArrows);
 
         if (_baseUri is null || imageStream is null)
-            return BuildFallback(arrowCount, "백엔드 미연결 상태 — 미리보기 목업 결과 표시");
+            return BuildFallback(arrowCount, "Backend offline — showing mock preview result");
 
         try
         {
@@ -52,17 +52,17 @@ public sealed class TargetScanApiClient : ITargetScanApiClient
 
             using var response = await _httpClient.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
-                return BuildFallback(arrowCount, $"API 응답 오류 (HTTP {(int)response.StatusCode}) — 미리보기 목업 결과 표시");
+                return BuildFallback(arrowCount, $"API error (HTTP {(int)response.StatusCode}) — showing mock preview result");
 
             var payload = await response.Content.ReadFromJsonAsync<TargetScanResponse>(cancellationToken: ct);
             if (payload?.Shots is null || payload.Shots.Count == 0)
-                return BuildFallback(arrowCount, "과녁 탄착 미검출 — 미리보기 목업 결과 표시");
+                return BuildFallback(arrowCount, "Target not detected — showing mock preview result");
 
             return new TargetScanResult(payload, IsFromFallback: false);
         }
         catch (Exception)
         {
-            return BuildFallback(arrowCount, "백엔드 서버 연결 실패 — 미리보기 목업 결과 표시");
+            return BuildFallback(arrowCount, "Backend unreachable — showing mock preview result");
         }
     }
 

@@ -13,7 +13,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
 
     private int _selectedArrowCount = TargetScanEndpoints.DefaultArrows;
     private bool _isAnalyzing;
-    private string _statusMessage = "과녁을 원형 가이드 안에 맞춰 촬영하거나 사진을 선택해 주세요.";
+    private string _statusMessage = "Align the target inside the circular guide, then capture or pick a photo.";
     private bool _hasResult;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -30,7 +30,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         }
     }
 
-    public string SelectedArrowCountText => $"선택된 화살 수: {SelectedArrowCount}발";
+    public string SelectedArrowCountText => $"Selected: {SelectedArrowCount} arrows";
 
     public bool IsAnalyzing
     {
@@ -82,7 +82,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
                 var photo = await MediaPicker.Default.CapturePhotoAsync();
                 if (photo is null)
                 {
-                    StatusMessage = "촬영이 취소되었습니다.";
+                    StatusMessage = "Capture cancelled.";
                     return;
                 }
 
@@ -92,7 +92,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         }
         catch (Exception)
         {
-            // 카메라 권한 미허용 또는 에뮬레이터 환경에서는 Fallback 분석으로 이어집니다.
+            // Fall back to mock preview analysis when camera is unavailable.
         }
 
         await AnalyzeAsync(stream, fileName);
@@ -104,10 +104,11 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         string? fileName = null;
         try
         {
-            var photo = await MediaPicker.Default.PickPhotoAsync();
+            var photos = await MediaPicker.Default.PickPhotosAsync();
+            var photo = photos?.FirstOrDefault();
             if (photo is null)
             {
-                StatusMessage = "사진 선택이 취소되었습니다.";
+                StatusMessage = "Photo selection cancelled.";
                 return;
             }
 
@@ -116,7 +117,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         }
         catch (Exception)
         {
-            // 갤러리 접근 불가 환경에서는 Fallback 분석으로 이어집니다.
+            // Fall back to mock preview analysis when gallery picker is unavailable.
         }
 
         await AnalyzeAsync(stream, fileName);
@@ -127,7 +128,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         if (IsAnalyzing) return;
 
         IsAnalyzing = true;
-        StatusMessage = "과녁 탄착 분석 중...";
+        StatusMessage = "Analyzing target impacts...";
 
         try
         {
@@ -141,8 +142,8 @@ public sealed class ScanViewModel : INotifyPropertyChanged
             HasResult = DetectedShots.Count > 0;
             int hits = DetectedShots.Count(s => s.IsHit);
             StatusMessage = result.IsFromFallback
-                ? $"{result.Notice} ({hits}/{DetectedShots.Count} 적중)"
-                : $"분석 완료 (신뢰도 {result.Payload.Confidence:P0}, {hits}/{DetectedShots.Count} 적중)";
+                ? $"{result.Notice} ({hits}/{DetectedShots.Count} hits)"
+                : $"Analysis complete (confidence {result.Payload.Confidence:P0}, {hits}/{DetectedShots.Count} hits)";
         }
         finally
         {

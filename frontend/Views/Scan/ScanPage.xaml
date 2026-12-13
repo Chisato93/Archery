@@ -5,7 +5,7 @@
              xmlns:vm="clr-namespace:Archery.App.ViewModels"
              x:Class="Archery.App.Views.Scan.ScanPage"
              x:DataType="vm:ScanViewModel"
-             Title="과녁 스캔"
+             Title="Target Scan"
              BackgroundColor="#F7F8FA">
 
     <ScrollView>
@@ -13,11 +13,11 @@
 
             <!-- Header -->
             <VerticalStackLayout Spacing="2">
-                <Label Text="과녁 스캔"
+                <Label Text="Target Scan"
                        FontSize="22"
                        FontAttributes="Bold"
                        TextColor="#1F305E" />
-                <Label Text="과녁 사진으로 탄착 위치와 적중 여부를 분석합니다."
+                <Label Text="Capture a target photo to detect arrow impacts and hits."
                        FontSize="13"
                        TextColor="#6B7280" />
             </VerticalStackLayout>
@@ -28,7 +28,7 @@
                     StrokeShape="RoundRectangle 8"
                     Padding="10,6"
                     HorizontalOptions="Start">
-                <Label Text="과녁 전용 스캔 (v1)"
+                <Label Text="Target Scan Only (v1)"
                        FontSize="12"
                        FontAttributes="Bold"
                        TextColor="#1F305E" />
@@ -67,7 +67,7 @@
                         </Border>
                     </Border>
 
-                    <Label Text="원형 과녁 전체가 가이드 안에 들어오도록 맞춰 주세요"
+                    <Label Text="Align the full circular target inside the guide"
                            TextColor="White"
                            FontSize="12"
                            HorizontalOptions="Center"
@@ -89,7 +89,7 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="14,12">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Label Text="화살 수"
+                    <Label Text="Arrows"
                            FontSize="14"
                            FontAttributes="Bold"
                            TextColor="#111827"
@@ -131,7 +131,7 @@
 
             <!-- Capture / Gallery Actions -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button Text="갤러리 선택"
+                <Button Text="Gallery"
                         BackgroundColor="White"
                         TextColor="#1F305E"
                         BorderColor="#1F305E"
@@ -140,7 +140,7 @@
                         HeightRequest="46"
                         Command="{Binding PickFromGalleryCommand}" />
                 <Button Grid.Column="1"
-                        Text="촬영 및 분석"
+                        Text="Capture &amp; Analyze"
                         BackgroundColor="#D94E3B"
                         TextColor="White"
                         FontAttributes="Bold"
@@ -163,7 +163,7 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="14,12">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="분석 결과 미리보기"
+                    <Label Text="Scan Result Preview"
                            FontSize="14"
                            FontAttributes="Bold"
                            TextColor="#1F305E" />
@@ -172,16 +172,16 @@
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="contracts:TargetScanShotDto">
                                 <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
-                                    <Label Text="{Binding ArrowOrder, StringFormat='{0}발'}"
+                                    <Label Text="{Binding ArrowOrder, StringFormat='#{0}'}"
                                            FontAttributes="Bold"
                                            TextColor="#111827"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="1"
-                                           Text="{Binding Direction, StringFormat='  방향: {0}'}"
+                                           Text="{Binding Direction, StringFormat='  Direction: {0}'}"
                                            TextColor="#4B5563"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="2"
-                                           Text="{Binding IsHit}"
+                                           Text="{Binding IsHit, StringFormat='Hit: {0}'}"
                                            FontAttributes="Bold"
                                            TextColor="#1F305E"
                                            VerticalOptions="Center" />
