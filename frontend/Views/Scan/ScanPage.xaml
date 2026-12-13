@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:contracts="clr-namespace:Archery.App.Contracts"
+             xmlns:vm="clr-namespace:Archery.App.ViewModels"
+             x:Class="Archery.App.Views.Scan.ScanPage"
+             x:DataType="vm:ScanViewModel"
+             Title="과녁 스캔"
+             BackgroundColor="#F7F8FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,14,16,24" Spacing="14">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="과녁 스캔"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="#1F305E" />
+                <Label Text="과녁 사진으로 탄착 위치와 적중 여부를 분석합니다."
+                       FontSize="13"
+                       TextColor="#6B7280" />
+            </VerticalStackLayout>
+
+            <!-- Target-only Badge -->
+            <Border BackgroundColor="#E8EDF8"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="10,6"
+                    HorizontalOptions="Start">
+                <Label Text="과녁 전용 스캔 (v1)"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="#1F305E" />
+            </Border>
+
+            <!-- Circular Target Guide Frame -->
+            <Border BackgroundColor="#162238"
+                    Stroke="#1F305E"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 16"
+                    HeightRequest="280"
+                    Padding="16">
+                <Grid>
+                    <Border WidthRequest="190"
+                            HeightRequest="190"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            Stroke="White"
+                            StrokeThickness="2.5"
+                            StrokeShape="Ellipse"
+                            BackgroundColor="Transparent">
+                        <Border WidthRequest="114"
+                                HeightRequest="114"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                Stroke="#80FFFFFF"
+                                StrokeThickness="1.5"
+                                StrokeShape="Ellipse"
+                                BackgroundColor="Transparent">
+                            <BoxView WidthRequest="14"
+                                     HeightRequest="14"
+                                     CornerRadius="7"
+                                     Color="#D94E3B"
+                                     HorizontalOptions="Center"
+                                     VerticalOptions="Center" />
+                        </Border>
+                    </Border>
+
+                    <Label Text="원형 과녁 전체가 가이드 안에 들어오도록 맞춰 주세요"
+                           TextColor="White"
+                           FontSize="12"
+                           HorizontalOptions="Center"
+                           VerticalOptions="End"
+                           HorizontalTextAlignment="Center" />
+
+                    <ActivityIndicator IsRunning="{Binding IsAnalyzing}"
+                                       IsVisible="{Binding IsAnalyzing}"
+                                       Color="#D94E3B"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Arrow Count Selector (2 / 4 / 6) -->
+            <Border BackgroundColor="White"
+                    Stroke="#E5E7EB"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Label Text="화살 수"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#111827"
+                           VerticalOptions="Center" />
+                    <HorizontalStackLayout Grid.Column="1" Spacing="6">
+                        <Button Text="2"
+                                BackgroundColor="White"
+                                TextColor="#1F305E"
+                                BorderColor="#1F305E"
+                                BorderWidth="1"
+                                CornerRadius="8"
+                                HeightRequest="36"
+                                Command="{Binding SelectArrowCountCommand}"
+                                CommandParameter="2" />
+                        <Button Text="4"
+                                BackgroundColor="#1F305E"
+                                TextColor="White"
+                                CornerRadius="8"
+                                HeightRequest="36"
+                                Command="{Binding SelectArrowCountCommand}"
+                                CommandParameter="4" />
+                        <Button Text="6"
+                                BackgroundColor="White"
+                                TextColor="#1F305E"
+                                BorderColor="#1F305E"
+                                BorderWidth="1"
+                                CornerRadius="8"
+                                HeightRequest="36"
+                                Command="{Binding SelectArrowCountCommand}"
+                                CommandParameter="6" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding SelectedArrowCountText}"
+                   FontSize="12"
+                   TextColor="#6B7280"
+                   HorizontalTextAlignment="End" />
+
+            <!-- Capture / Gallery Actions -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="갤러리 선택"
+                        BackgroundColor="White"
+                        TextColor="#1F305E"
+                        BorderColor="#1F305E"
+                        BorderWidth="1"
+                        CornerRadius="10"
+                        HeightRequest="46"
+                        Command="{Binding PickFromGalleryCommand}" />
+                <Button Grid.Column="1"
+                        Text="촬영 및 분석"
+                        BackgroundColor="#D94E3B"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="10"
+                        HeightRequest="46"
+                        Command="{Binding CaptureFromCameraCommand}" />
+            </Grid>
+
+            <!-- Status Message -->
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="13"
+                   TextColor="#4B5563"
+                   HorizontalTextAlignment="Center" />
+
+            <!-- Result Preview List -->
+            <Border IsVisible="{Binding HasResult}"
+                    BackgroundColor="White"
+                    Stroke="#E5E7EB"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="분석 결과 미리보기"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#1F305E" />
+                    <CollectionView ItemsSource="{Binding DetectedShots}"
+                                    SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="contracts:TargetScanShotDto">
+                                <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
+                                    <Label Text="{Binding ArrowOrder, StringFormat='{0}발'}"
+                                           FontAttributes="Bold"
+                                           TextColor="#111827"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Direction, StringFormat='  방향: {0}'}"
+                                           TextColor="#4B5563"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="2"
+                                           Text="{Binding IsHit}"
+                                           FontAttributes="Bold"
+                                           TextColor="#1F305E"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
