@@ -19,19 +19,28 @@ public sealed record TargetScanRequestOptions(
     int DistanceMeters = TargetScanEndpoints.DefaultDistanceMeters);
 
 public sealed record TargetScanResponse(
-    [property: JsonPropertyName("analysisId")] string AnalysisId,
-    [property: JsonPropertyName("confidence")] double Confidence,
-    [property: JsonPropertyName("shots")] List<TargetScanShotDto> Shots);
+    [property: JsonPropertyName("id")] Guid? Id,
+    string? Status,
+    List<TargetScanShotDto>? Shots,
+    int? ExpectedCount,
+    int? DetectedCount);
 
 public sealed record TargetScanShotDto(
-    [property: JsonPropertyName("arrowOrder")] int ArrowOrder,
-    [property: JsonPropertyName("isHit")] bool IsHit,
-    [property: JsonPropertyName("direction")] string Direction,
-    [property: JsonPropertyName("normalizedX")] double NormalizedX,
-    [property: JsonPropertyName("normalizedY")] double NormalizedY,
-    [property: JsonPropertyName("score")] int? Score = null);
+    [property: JsonRequired] int ArrowOrder,
+    [property: JsonRequired] string Direction,
+    [property: JsonRequired] double NormalizedX,
+    [property: JsonRequired] double NormalizedY,
+    int? Score = null,
+    bool? IsHit = null)
+{
+    public string ResultText => Score is int score ? $"Score: {score}" : IsHit switch
+    {
+        true => "Hit",
+        false => "Miss",
+        null => ""
+    };
+}
 
-public sealed record TargetScanResult(
-    TargetScanResponse Payload,
-    bool IsFromFallback,
-    string? Notice = null);
+public sealed record TargetScanError(string? Code);
+
+public sealed record TargetScanResult(string Notice, IReadOnlyList<TargetScanShotDto>? Shots = null);

@@ -35,7 +35,12 @@ public sealed class ScanViewModel : INotifyPropertyChanged
     public bool IsAnalyzing
     {
         get => _isAnalyzing;
-        private set => SetProperty(ref _isAnalyzing, value);
+        private set
+        {
+            if (!SetProperty(ref _isAnalyzing, value)) return;
+            ((Command)CaptureFromCameraCommand).ChangeCanExecute();
+            ((Command)PickFromGalleryCommand).ChangeCanExecute();
+        }
     }
 
     public string StatusMessage
@@ -59,8 +64,8 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         _apiClient = apiClient;
 
         SelectArrowCountCommand = new Command<string>(SelectArrowCount);
-        CaptureFromCameraCommand = new Command(async () => await CaptureFromCameraAsync(), () => !IsAnalyzing);
-        PickFromGalleryCommand = new Command(async () => await PickFromGalleryAsync(), () => !IsAnalyzing);
+        CaptureFromCameraCommand = new Command(async () => await ScanPhotoAsync(true), () => !IsAnalyzing);
+        PickFromGalleryCommand = new Command(async () => await ScanPhotoAsync(false), () => !IsAnalyzing);
     }
 
     private void SelectArrowCount(string? countText)
@@ -71,84 +76,57 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         }
     }
 
-    private async Task CaptureFromCameraAsync()
+    // Clear previous results before opening the picker and keep one scan active.
+    // Example: cancelling a second photo hides the first scan's results.
+    private async Task ScanPhotoAsync(bool camera)
     {
-        Stream? stream = null;
-        string? fileName = null;
+        if (IsAnalyzing) return;
+        IsAnalyzing = true;
+        HasResult = false;
+        DetectedShots.Clear();
+        StatusMessage = camera ? "Opening camera..." : "Opening photos...";
         try
         {
-            if (MediaPicker.Default.IsCaptureSupported)
+            if (camera && !MediaPicker.Default.IsCaptureSupported)
             {
-                var photo = await MediaPicker.Default.CapturePhotoAsync();
-                if (photo is null)
-                {
-                    StatusMessage = "Capture cancelled.";
-                    return;
-                }
-
-                fileName = photo.FileName;
-                stream = await photo.OpenReadAsync();
-            }
-        }
-        catch (Exception)
-        {
-            // Fall back to mock preview analysis when camera is unavailable.
-        }
-
-        await AnalyzeAsync(stream, fileName);
-    }
-
-    private async Task PickFromGalleryAsync()
-    {
-        Stream? stream = null;
-        string? fileName = null;
-        try
-        {
-            var photos = await MediaPicker.Default.PickPhotosAsync();
-            var photo = photos?.FirstOrDefault();
-            if (photo is null)
-            {
-                StatusMessage = "Photo selection cancelled.";
+                StatusMessage = "Camera unavailable. Choose a photo from the gallery.";
                 return;
             }
 
-            fileName = photo.FileName;
-            stream = await photo.OpenReadAsync();
+            var photo = camera
+                ? await MediaPicker.Default.CapturePhotoAsync()
+                : (await MediaPicker.Default.PickPhotosAsync())?.FirstOrDefault();
+            if (photo is null)
+            {
+                StatusMessage = camera ? "Capture cancelled." : "Photo selection cancelled.";
+                return;
+            }
+
+            await using var stream = await photo.OpenReadAsync();
+            StatusMessage = "Analyzing image...";
+            var options = new TargetScanRequestOptions(ExpectedArrowCount: SelectedArrowCount);
+            var result = await _apiClient.AnalyzeTargetAsync(stream, photo.FileName, options);
+            if (result.Shots is not null)
+                foreach (var shot in result.Shots)
+                    DetectedShots.Add(shot);
+
+            HasResult = DetectedShots.Count > 0;
+            StatusMessage = result.Notice;
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = "Scan cancelled.";
+        }
+        catch (PermissionException)
+        {
+            StatusMessage = "Allow camera or photo access in settings and try again.";
         }
         catch (Exception)
         {
-            // Fall back to mock preview analysis when gallery picker is unavailable.
-        }
-
-        await AnalyzeAsync(stream, fileName);
-    }
-
-    private async Task AnalyzeAsync(Stream? stream, string? fileName)
-    {
-        if (IsAnalyzing) return;
-
-        IsAnalyzing = true;
-        StatusMessage = "Analyzing target impacts...";
-
-        try
-        {
-            var options = new TargetScanRequestOptions(ExpectedArrowCount: SelectedArrowCount);
-            var result = await _apiClient.AnalyzeTargetAsync(stream, fileName, options);
-
-            DetectedShots.Clear();
-            foreach (var shot in result.Payload.Shots)
-                DetectedShots.Add(shot);
-
-            HasResult = DetectedShots.Count > 0;
-            int hits = DetectedShots.Count(s => s.IsHit);
-            StatusMessage = result.IsFromFallback
-                ? $"{result.Notice} ({hits}/{DetectedShots.Count} hits)"
-                : $"Analysis complete (confidence {result.Payload.Confidence:P0}, {hits}/{DetectedShots.Count} hits)";
+            StatusMessage = "Could not scan the photo. Please try again.";
         }
         finally
         {
-            if (stream is not null)
-                await stream.DisposeAsync();
             IsAnalyzing = false;
         }
     }

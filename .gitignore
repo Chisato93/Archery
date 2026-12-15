@@ -33,5 +33,13 @@ Thumbs.db
 
 # Markdown and documentation
 *.[mM][dD]
+!/AGENTS.md
 !/Docs/
 !/Docs/**
+/Docs/Info.Properties
+
+/Docs/Backups/
+/Docs/Documents/.merge-*/
+/Docs/Documents/~$*.xlsx
+/Docs/.venv/
+/Docs/**/__pycache__/

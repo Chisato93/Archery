@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 
+from Api.Services.Scan.arrow_detection import locate_arrow_points
+from Api.Services.Scan.color_scoring import ColorScorer
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-only-key')
@@ -36,3 +39,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CORS_ALLOWED_ORIGINS = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',')
 
 DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+
+SCAN_SCORER = ColorScorer(locate_arrow_points)

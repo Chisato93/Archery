@@ -1,0 +1,109 @@
+[SCAN-RESULT-01] O/X 3/3 | 소급 기록 2026-12-15 00:03 JST | 대화 및 검증 파일 수정일 기준, 실제 적용 시각 미확인
+변경  backend/Api/Services/Scan/ImageHandling.py — 검출 결과 객체와 기존 반환 방식 병행
+검증  단위 테스트 11건 통과
+근거  Docs/Evidence/20261215/scan-result.txt
+
+
+[SCAN-SPLIT-01] 2026-12-15 00:08 JST | O/X 3/3
+변경  backend/Api/Services/Scan/*.py — 9개 모듈로 분리, 기존 공개 메서드와 import 유지
+      backend/tests/test_image_handling.py — 변환기의 공개 메서드로 예외 검증
+      Docs/Documents/Project.xlsx, Error.xlsx, Test.xlsx — 새 위치와 검증 항목 갱신
+검증  PYTHONPATH=backend python -B -m unittest discover -s backend/tests -p test_image_handling.py -v
+결과  분리 전 11건 통과. 분리 직후 ImageOps 누락으로 실패. import 수정 후 11건 통과.
+비교  합성 이미지 12개 반환값과 오류 3건의 유형·문구 일치. 패키지 및 단독 import 성공.
+근거  Docs/Evidence/20261215/scan-split-before.txt
+근거  Docs/Evidence/20261215/scan-split-after.txt
+
+[SCAN-SPLIT-01] 2026-12-15 00:09 JST | 기존 O/X 3/3 후속 경로 변경
+변경  backend/Api/Services/Scan/Image/ 로 Python 모듈 9개 이동. backend/tests/test_image_handling.py import 변경.
+검증  PYTHONPATH=backend python -B -m unittest discover -s backend/tests -p test_image_handling.py -v
+결과  11건 통과. 9개 파일 내용 동일. 새 폴더에서 단독 import 성공.
+근거  Docs/Evidence/20261215/scan-image-move.txt
+
+[SETUP-USER-01] 2026-12-15 00:19 JST | O/X 3/3 | Git 사용자명 사용 (로컬 설정 전)
+변경  Docs/Setting.bat, AGENTS.md, Docs/Agent/request.md, Docs/Documents/Test.xlsx
+내용  사용자명 입력·재사용, 날짜와 이름별 로그, 실행별 Evidence, .env 갱신 수정
+검증  격리한 Windows 임시 폴더에서 cmd.exe /d /c Docs\Setting.bat 4회 실행
+결과  기존 .env 병합 시 File.Replace 오류 재현 후 수정. 사용자 2명, 로그 2개, 검증 자료 4개 및 기존 값 유지 확인.
+근거  Docs/Evidence/20261215/chisato93_setting-test_001958.txt
+
+
+[SETUP-PROPERTIES-01] 2026-12-15 00:25 JST | O/X 3/3 | 설정 전 Git 사용자명 사용
+변경  Docs/Setting.bat, Docs/Info.Properties.example, .gitignore, AGENTS.md, Docs/Agent/request.md, Test.xlsx, Project.xlsx, Error.xlsx
+내용  사용자명 프롬프트 대신 개인 Info.Properties에서 UserAccount 읽기
+검증  Windows 임시 폴더에서 cmd.exe /d /c Docs\Setting.bat 10회. 양식 생성, 잘못된 입력 차단, 계정 2개와 .env 병합 통과.
+근거  Docs/Evidence/20261215/chisato93_properties-test_002527.txt
+
+[DOC-MERGE-01] 2026-12-15 00:37 JST | O/X 3/3
+변경  Docs/Setting.bat, Merge.bat, merge_documents.py, requirements.txt, tests, JSON, AGENTS.md, Docs/Agent/request.md, .gitignore
+내용  사용자별 변경 분리, 수정 전 값 비교, 중복 처리 방지, 통합 문서 백업 및 교체 실패 시 복원
+검증  python -m unittest discover -s Docs/tests -v 및 Windows 배치 통합 테스트
+결과  최초 잠금 테스트의 비교 대상에 임시 잠금 파일이 포함되어 실패. 비교 대상 수정 후 5건 통과.
+      Windows 복사본 병합 및 재실행·충돌 차단 성공. 실제 Docs/Merge.bat --check 3개 문서 5건 통과. 실제 Excel은 변경하지 않음.
+근거  Docs/Evidence/20261215_kyumin.html#DOC-MERGE-01
+[2026-12-15 09:00:16 JST] Setting.bat completed. Docs/Evidence/20261215_kyumin.html#SETUP-090016
+
+[2026-12-15 09:15:03 JST] DOC-DOCKER-01 O/X 3/3
+compose.yaml, Docs/{Dockerfile,.dockerignore,Merge.bat,JSON/README.md,JSON/kyumin_{Project,Test,Error}.json} 문서 전용 Docker 실행 적용. Windows CLI 부재로 WSL 사용.
+컨테이너 unittest 5건, 배치 --check 9건 통과. WSL에서 cmd /c 중첩 인용 실패 후 한글 및 CMD 공백 시트 조회 성공. Excel 해시 유지.
+근거 Docs/Evidence/20261215_kyumin.html#DOC-DOCKER-01
+
+[SCAN-HTTP-01] 2026-12-15 10:17:10 JST | O/X 3/3
+변경 backend/Api/{Program.cs,Archery.Api.csproj,DTOs/Scan/ScanResponseDto.cs,Exceptions/AnalysisServiceException.cs,Handlers/GlobalExceptionHandler.cs,Services/Scan/{ScanService,ImageAnalysisClient}.cs}
+backend/config/{analysis,urls}.py, backend/tests/scan_http.py, backend/SCAN.md, Docs/JSON/kyumin_{Project,Test,Error}.json
+로컬 전처리 HTTP 연결 및 실패 변환. Docker 서비스·채점·MAUI 변경 없음.
+검증 Django 미설치와 WSL 환경변수 전달 실패 후 의존성 경로 수정. dotnet build 성공, unittest 11건, scan_http.py 11건 통과.
+Docs/Merge.bat --check 18건 통과. 실제 부하 및 클라이언트 취소 미검증.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-HTTP-01
+
+[SCAN-UI-01] 2026-12-15 10:45:56 JST | O/X 3/3
+frontend/{Contracts/TargetScanContracts.cs,Services/TargetScanApiClient.cs,ViewModels/ScanViewModel.cs,Views/Scan/ScanPage.xaml}
+tests/ScanClient, Docs/JSON/kyumin_{Project,Test,Error}.json. 모의 결과 제거, 전처리·오류·점수 구분 및 35초 제한.
+dotnet run --project tests/ScanClient/ScanClient.csproj 19건 통과. NETSDK1147/NETSDK1127/XA5207 후 SDK 10.0.116 및 Android SDK 경로 지정, 빌드 성공.
+Docs/Merge.bat --check 41건 통과. 연결 기기 없어 실기기 UI 미검증.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-UI-01
+
+[SCAN-SUM-01] 2026-12-15 10:54:38 JST | O/X 3/3
+backend/Api/{Controllers/Scan/ScanController.cs,DTOs/Scan,Services/Scan/{IScanService.cs,ScanService.cs,ImageAnalysisClient.cs,scan_results.py}}
+backend/{config/analysis.py,tests/scan_http.py,SCAN.md}, frontend/{Contracts/TargetScanContracts.cs,Services/TargetScanApiClient.cs}, tests/ScanClient/Program.cs
+Docs/JSON/kyumin_{Project,Test,Error}.json. 수량, 부분 성공, 0점 및 합계 전달. DB 저장 없음.
+API 및 Android 빌드 성공. scan_http.py 20건, ScanClient 26건, Merge.bat --check 48건 통과.
+판독 결과는 테스트에서 주입. 실제 사진 점수 판독 미구현, 기기 미검증.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-SUM-01
+
+[SCAN-ZONE-01] 2026-12-15 11:05:54 JST | O/X 3/3
+backend/Api/Services/Scan/color_scoring.py, backend/tests/{test_color_scoring,scan_http}.py, backend/SCAN.md, Docs/JSON/kyumin_{Project,Error,Test}.json
+컬러 영역과 제공 좌표 기준 채점. 누락 None, 외곽 0. 경계 일치 시 안쪽 처리.
+unittest discover -s tests -v 17건, scan_http.py 22건, Merge.bat --check 54건 통과. 실사진 미검증, 자동 좌표 추출 제외.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-ZONE-01
+
+[DOC-REPORT-01] 2026-12-15 11:45:39 JST | O/X 3/3
+AGENTS.md, Docs/Agent/{request.md,report.html,report.ps1}, Docs/Setting.bat, Docs/tests/test_daily_report.py
+Docs/Evidence/20261215_kyumin.html, Docs/JSON/kyumin_{Project,Test,Error}.json. JST 기준 사용자별 HTML 생성, 재시도 누적 및 링크 출력.
+python -B Docs/tests/test_daily_report.py 1차 잠금 파일 잔류 2건 실패, 2차 FileStream 생성자 선택 실패. 형식 지정 후 4건 통과, 잠금 충돌 추가 후 5건 통과.
+기존 7개 탭과 8개 다운로드 원본 대조 성공. Node에서 전체 12개 탭 전환 확인. 실제 브라우저 화면 미검증. Docs/Merge.bat --check 59건 통과.
+근거 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01
+근거 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-2
+근거 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-3
+근거 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-4
+
+[SCAN-VALIDATE-01] 2026-12-15 11:51:20 JST | O/X 3/3
+backend/Api/{Controllers/Scan/ScanController.cs,Services/Scan/{IScanService,ScanService,ScanRequestValidator}.cs,Exceptions/ScanValidationException.cs,Handlers/GlobalExceptionHandler.cs}
+backend/tests/scan_http.py, Docs/Agent/design.md, Docs/JSON/kyumin_{Project,Test,Error}.json. 요청 위임과 검증 분리.
+dotnet build backend/Api/Archery.Api.csproj 성공, 변경 전후 scan_http.py 27건 일치. 잘못된 요청 9건 Python 호출 0회, PNG 1회.
+Docs/Merge.bat --check 67건 통과. 앱 기기 테스트는 API 내부 변경으로 생략.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-VALIDATE-01
+
+[SCAN-INDIVIDUAL-01] 2026-12-15 13:59:46 JST | O/X 3/3
+backend/Api/{DTOs/Scan/ScanResponseDto.cs,Services/Scan/{scan_results.py,ImageAnalysisClient.cs,ScanService.cs}}, backend/tests/{scan_http,test_color_scoring}.py, backend/SCAN.md
+frontend/{Contracts/TargetScanContracts.cs,Services/TargetScanApiClient.cs}, tests/ScanClient/Program.cs, Docs/JSON/kyumin_{Project,Error,Test}.json
+총점 계산·검증·표시 제거. 개별 점수·좌표와 부분 결과 보존. API·Android 빌드 성공, unittest 17건, scan_http 27건, ScanClient 26건 통과.
+Docs/Merge.bat --check 67건 통과. 테스트용 좌표와 응답 사용, 실기기 화면 미검증.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-INDIVIDUAL-01
+
+[SCAN-EMPTY-01] 2026-12-15 14:05:04 JST | O/X 3/3
+backend/{config/analysis.py,Api/Constants/Errors.cs,Api/Services/Scan/{scan_results.py,ImageAnalysisClient.cs,ScanService.cs},tests/scan_http.py,SCAN.md}
+frontend/Services/TargetScanApiClient.cs, tests/ScanClient/Program.cs, Docs/JSON/kyumin_{Project,Error,Test}.json
+전처리 후 채점기 미설정 503, 빈 결과 422, 내부 빈 성공 응답 502. 2.jpeg 실요청 503 SCORER_UNAVAILABLE 확인.
+API·Android 빌드 성공, unittest 17건, scan_http.py 31건, ScanClient 28건, Merge.bat --check 71건 통과. 실기기 미검증.
+근거 Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01

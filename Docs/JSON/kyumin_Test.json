@@ -1,0 +1,143 @@
+[
+  {
+    "sheet": "Integration",
+    "id": "DOC-MERGE-01",
+    "before": null,
+    "values": [
+      "사용자별 JSON 취합",
+      "Excel 4종 복사본과 두 사용자의 JSON",
+      "1. --check 후 파일 무변경 확인\n2. 반영 후 재실행\n3. 동일 ID 충돌과 잠금·저장 실패 재현",
+      "Docs/Merge.bat, JSON, Documents, Backups",
+      "중복 없이 반영. 오류 시 원본 유지. Docs/Evidence/20261215_kyumin.html#DOC-MERGE-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "DOC-DOCKER-01",
+    "before": null,
+    "values": [
+      "Docker 문서 검증 및 병합",
+      "Docker Compose 및 Excel 복사본, 로컬 Python 미사용",
+      "1. 기본 서비스 목록 확인\n2. Merge.bat --check 및 --snapshot 실행\n3. 임시 복사본에 병합 후 재실행",
+      "compose.yaml, Docs/Merge.bat, Docs/Dockerfile",
+      "기본 서비스는 backend만 포함. 한글 조회 성공, 복사본 백업 및 재실행 중복 없음. Docs/Evidence/20261215_kyumin.html#DOC-DOCKER-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-HTTP-01",
+    "before": null,
+    "values": [
+      "로컬 HTTP 이미지 전처리",
+      "backend/SCAN.md에 따라 의존성 설치 및 .NET 10 빌드",
+      "1. python backend/tests/scan_http.py 실행\n2. 합성 PNG 및 잘못된 요청 확인\n3. 내부 오류·포화·불량 응답·지연·연결 실패 확인",
+      "ScanController, ImageAnalysisClient, Django, ImageHandling",
+      "확인된 결과만 200. 오류 400/413/415/422/500/502/503/504 구분. Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01"
+    ]
+  },
+  {
+    "sheet": "스캔",
+    "id": "SCAN-UI-01",
+    "before": null,
+    "values": [
+      "스캔 응답 분기",
+      ".NET 10 SDK",
+      "1. dotnet run --project tests/ScanClient/ScanClient.csproj\n2. 응답 및 취소 확인",
+      "28건. 채점기 미설정 전용 안내, 빈 성공 응답 거부, 점수 표시 및 취소 전달. Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-UI-01",
+    "before": null,
+    "values": [
+      "스캔 화면 상태 초기화",
+      "기기와 테스트 서버",
+      "1. 점수 응답 확인\n2. 다시 선택 후 취소\n3. 채점기 미설정 503 및 422 응답 확인",
+      "MAUI → API",
+      "이전 결과 숨김. 취소·관리자 문의·재촬영 안내. 기기 검증 대기. 클라이언트 검증 Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-SUM-01",
+    "before": null,
+    "values": [
+      "점수 전달 및 부분 성공",
+      "API 빌드와 Django 테스트 판독기",
+      "1. python backend/tests/scan_http.py 실행\n2. 4개 중 3개 및 0점 확인\n3. 빈 결과와 잘못된 점수 응답 확인",
+      "Django → .NET API",
+      "totalScore 필드 없음. 3/4 개별 점수 10·9·7, 1/3 개별 0점. 빈 목록 422, 누락 점수 502. Docs/Evidence/20261215_kyumin.html#SCAN-INDIVIDUAL-01"
+    ]
+  },
+  {
+    "sheet": "스캔",
+    "id": "SCAN-SUM-01",
+    "before": null,
+    "values": [
+      "부분 점수 안내",
+      ".NET 10",
+      "1. dotnet run --project tests/ScanClient/ScanClient.csproj 실행\n2. 부분 성공과 점수 범위 이탈 비교",
+      "총점 없이 0점 및 미확인 3개 안내. 점수 범위 이탈 시 결과 숨김. Docs/Evidence/20261215_kyumin.html#SCAN-INDIVIDUAL-01"
+    ]
+  },
+  {
+    "sheet": "스캔",
+    "id": "SCAN-ZONE-01",
+    "before": null,
+    "values": [
+      "컬러 영역과 좌표 점수",
+      "예제 PNG 및 합성 이미지",
+      "1. backend에서 python -m unittest discover -s tests -v 실행\n2. 경계와 누락, 외곽 검사",
+      "10~0점, 미확인 None, 잘못된 색상 거부. Docs/Evidence/20261215_kyumin.html#SCAN-ZONE-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-ZONE-01",
+    "before": null,
+    "values": [
+      "좌표 채점 후 응답",
+      "API 빌드 및 SCAN_SCORER 테스트 설정",
+      "1. python backend/tests/scan_http.py 실행\n2. 예제 좌표 및 전부 누락 비교",
+      "ColorScorer → Django → ScanController",
+      "1·3·4번 점수 10·0·7, 집계 필드 없음. 전부 누락 시 422. Docs/Evidence/20261215_kyumin.html#SCAN-INDIVIDUAL-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "DOC-REPORT-01",
+    "before": null,
+    "values": [
+      "사용자별 일일 검증 탭 관리",
+      "Windows PowerShell, Python, 임시 작업 폴더",
+      "1. python -B Docs/tests/test_daily_report.py 실행\n2. 반복 설정·충돌·재검증·JST 자정·사용자 분리 확인\n3. 기존 HTML 탭과 원본 다운로드 대조",
+      "Docs/Setting.bat 및 Agent/report.*",
+      "5건 통과. 기존 탭 7개와 원본 8개 유지. Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-2 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-3 Docs/Evidence/20261215_kyumin.html#DOC-REPORT-01-4"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-VALIDATE-01",
+    "before": null,
+    "values": [
+      "컨트롤러 위임과 분석 호출 차단",
+      "API 빌드 및 Python 환경",
+      "1. python -B backend/tests/scan_http.py 실행\n2. 오류 9건의 응답 및 분석 호출 횟수 확인\n3. 정상 PNG 및 JPEG 확인",
+      "ScanController → ScanService → ScanRequestValidator",
+      "오류 문구 일치, 오류 9건 분석 호출 0회, 정상 PNG 1회. Docs/Evidence/20261215_kyumin.html#SCAN-VALIDATE-01"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-EMPTY-01",
+    "before": null,
+    "values": [
+      "빈 성공 응답 방지",
+      "API 빌드 및 로컬 Django",
+      "1. python backend/tests/scan_http.py 실행\n2. 미설정과 빈 결과 비교\n3. 구버전 빈 응답 및 0점 확인",
+      "Django → ScanController",
+      "미설정 503, 결과 없음 422, 구버전 빈 성공 응답 502, 확인된 0점 200. Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01"
+    ]
+  }
+]

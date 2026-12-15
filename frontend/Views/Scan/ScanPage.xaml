@@ -17,7 +17,7 @@
                        FontSize="22"
                        FontAttributes="Bold"
                        TextColor="#1F305E" />
-                <Label Text="Capture a target photo to detect arrow impacts and hits."
+                <Label Text="Capture or choose a photo to check target detection."
                        FontSize="13"
                        TextColor="#6B7280" />
             </VerticalStackLayout>
@@ -155,7 +155,7 @@
                    TextColor="#4B5563"
                    HorizontalTextAlignment="Center" />
 
-            <!-- Result Preview List -->
+            <!-- Scan Results -->
             <Border IsVisible="{Binding HasResult}"
                     BackgroundColor="White"
                     Stroke="#E5E7EB"
@@ -163,7 +163,7 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="14,12">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="Scan Result Preview"
+                    <Label Text="Scan Results"
                            FontSize="14"
                            FontAttributes="Bold"
                            TextColor="#1F305E" />
@@ -181,7 +181,7 @@
                                            TextColor="#4B5563"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="2"
-                                           Text="{Binding IsHit, StringFormat='Hit: {0}'}"
+                                           Text="{Binding ResultText}"
                                            FontAttributes="Bold"
                                            TextColor="#1F305E"
                                            VerticalOptions="Center" />

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -10,9 +11,12 @@ public sealed class TargetScanApiClient : ITargetScanApiClient
     private readonly HttpClient _httpClient;
     private readonly Uri? _baseUri;
 
-    public TargetScanApiClient()
+    public TargetScanApiClient() : this(new HttpClient()) { }
+
+    internal TargetScanApiClient(HttpClient client)
     {
-        _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        _httpClient = client;
+        _httpClient.Timeout = TimeSpan.FromSeconds(35);
 
         string? address = typeof(TargetScanApiClient).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -33,14 +37,17 @@ public sealed class TargetScanApiClient : ITargetScanApiClient
     {
         int arrowCount = Math.Clamp(options.ExpectedArrowCount, TargetScanEndpoints.MinArrows, TargetScanEndpoints.MaxArrows);
 
-        if (_baseUri is null || imageStream is null)
-            return BuildFallback(arrowCount, "Backend offline — showing mock preview result");
+        if (imageStream is null)
+            return new("Could not open the photo. Choose another image.");
+        if (_baseUri is null)
+            return new("The scan server address is not configured.");
 
         try
         {
             using var form = new MultipartFormDataContent();
             using var streamContent = new StreamContent(imageStream);
-            streamContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+            streamContent.Headers.ContentType = new MediaTypeHeaderValue(
+                string.Equals(Path.GetExtension(fileName), ".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg");
 
             form.Add(streamContent, "image", string.IsNullOrWhiteSpace(fileName) ? "target.jpg" : fileName);
             form.Add(new StringContent(arrowCount.ToString()), "expectedArrowCount");
@@ -52,41 +59,72 @@ public sealed class TargetScanApiClient : ITargetScanApiClient
 
             using var response = await _httpClient.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
-                return BuildFallback(arrowCount, $"API error (HTTP {(int)response.StatusCode}) — showing mock preview result");
+                return new(await ReadErrorAsync(response, ct));
 
             var payload = await response.Content.ReadFromJsonAsync<TargetScanResponse>(cancellationToken: ct);
-            if (payload?.Shots is null || payload.Shots.Count == 0)
-                return BuildFallback(arrowCount, "Target not detected — showing mock preview result");
-
-            return new TargetScanResult(payload, IsFromFallback: false);
+            return Present(payload, arrowCount);
         }
-        catch (Exception)
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return BuildFallback(arrowCount, "Backend unreachable — showing mock preview result");
+            return new("The scan timed out. Please try again.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        {
+            return new("Cannot reach the scan server. Check your connection and try again.");
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            return new("The scan server returned an invalid response. Please try again.");
         }
     }
 
-    private static TargetScanResult BuildFallback(int arrowCount, string notice)
+    // Only accept confirmed results consistent with the requested count.
+    // Example: a success response with an empty list is invalid.
+    private static TargetScanResult Present(TargetScanResponse? payload, int expected)
     {
-        string[] sampleDirections = ["Center", "Clock11", "Clock7", "Clock3", "Clock1", "Clock9"];
-        var shots = new List<TargetScanShotDto>(arrowCount);
+        var invalid = new TargetScanResult("The scan server returned an invalid response. Please try again.");
+        if (payload is not { Shots: { } shots } || payload.ExpectedCount != expected
+            || payload.DetectedCount != shots.Count || shots.Count > expected)
+            return invalid;
 
-        for (int i = 0; i < arrowCount; i++)
+        if (shots.Count == 0 || payload.Status != (shots.Count == expected ? "completed" : "partial")
+            || !shots.All(s => s is { ArrowOrder: > 0, Score: >= 0 and <= 10 } && s.ArrowOrder <= expected
+                && !string.IsNullOrWhiteSpace(s.Direction) && double.IsFinite(s.NormalizedX) && double.IsFinite(s.NormalizedY))
+            || shots.DistinctBy(s => s.ArrowOrder).Count() != shots.Count)
+            return invalid;
+
+        var missing = expected - shots.Count;
+        var summary = $"{shots.Count}/{expected} confirmed.";
+        return new(missing == 0 ? $"Analysis complete. {summary}" : $"{summary} Unconfirmed: {missing}. Please review.", shots);
+    }
+
+    // Match trusted codes to HTTP status and keep raw server details out of the UI.
+    // Example: ANALYSIS_FAILED with HTTP 422 asks the user to retake the photo.
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        string? code = null;
+        try
         {
-            bool isHit = i % 3 != 2;
-            shots.Add(new TargetScanShotDto(
-                ArrowOrder: i + 1,
-                IsHit: isHit,
-                Direction: sampleDirections[i % sampleDirections.Length],
-                NormalizedX: Math.Round((i - 1.5) * 0.18, 2),
-                NormalizedY: Math.Round((isHit ? -0.15 : 0.65), 2)));
+            code = (await response.Content.ReadFromJsonAsync<TargetScanError>(cancellationToken: ct))?.Code;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            // Proxies may return an empty or HTML error page. Use the HTTP status.
         }
 
-        var response = new TargetScanResponse(
-            AnalysisId: $"mock-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}",
-            Confidence: 0.90,
-            Shots: shots);
-
-        return new TargetScanResult(response, IsFromFallback: true, Notice: notice);
+        return ((int)response.StatusCode, code) switch
+        {
+            (400, "MISSING_FIELD") => "Choose a photo before scanning.",
+            (400, "INVALID_FORMAT") => "Cannot read this image. Choose a valid JPEG or PNG.",
+            (413, _) => "Choose an image no larger than 10 MB.",
+            (415, _) => "Choose a JPEG or PNG image.",
+            (422, "ANALYSIS_FAILED") => "Target not detected. Retake the photo with the full target in view.",
+            (500, _) => "The server could not process the image. Please try again.",
+            (502, _) => "The analysis service returned an invalid response. Please try again.",
+            (503, "SCORER_UNAVAILABLE") => "Scoring is not configured on the server. Contact the administrator.",
+            (503, _) => "The analysis service is unavailable. Try again later.",
+            (504, _) => "The scan timed out. Please try again.",
+            _ => "The scan failed. Please try again."
+        };
     }
 }

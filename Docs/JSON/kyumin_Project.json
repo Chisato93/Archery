@@ -1,0 +1,180 @@
+[
+  {
+    "sheet": "Defensive Logic",
+    "id": "DOC-MERGE-01",
+    "before": null,
+    "values": [
+      "Docs/Merge.bat",
+      "같은 항목의 상충하는 변경 또는 원본 변경",
+      "통합 문서, 시트, ID별 변경 전 값 및 사용자 간 수정 내용 비교",
+      "충돌 시 기록 위치를 표시하고 Excel 반영 중단"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "DOC-MERGE-02",
+    "before": null,
+    "values": [
+      "Docs/merge_documents.py",
+      "Excel 잠금 또는 저장 중 파일 교체 실패",
+      "중단 후 교체된 파일 복원 시도. Docs/Backups에서 원본 확인"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "DOC-DOCKER-01",
+    "before": null,
+    "values": [
+      "Docs/Merge.bat 및 compose.yaml",
+      "로컬 Python 버전 차이와 백엔드 동시 기동 방지",
+      "docs 프로필과 --no-deps로 Python 3.12 및 openpyxl 3.1.5 사용",
+      "Docker 실행 실패 시 종료 코드 전달"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "DOC-DOCKER-01",
+    "before": null,
+    "values": [
+      "문서 컨테이너 실행",
+      "Windows에 docker.exe와 wsl.exe가 모두 없음",
+      "DOC-DOCKER-01 안내 후 코드 1로 종료. Docker Compose 설치 후 재시도"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-HTTP-01",
+    "before": null,
+    "values": [
+      "ScanController → ScanService → Django ImageHandling",
+      "동시 요청 및 분석 결과 오인 방지",
+      "프로세스당 2건, 10 MiB, 응답 상태·코드 조합 확인",
+      "초과 시 503 또는 413. 확인된 결과가 1건 이상일 때만 HTTP 200 반환"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-HTTP-01",
+    "before": null,
+    "values": [
+      "ImageAnalysisClient / GlobalExceptionHandler",
+      "분석 오류·명세 불일치·접속 실패·시간 초과",
+      "내부 상세 숨김. 손상 400, 미검출 422, 처리 오류 500, 응답 오류 502, 연결·과부하 503, 지연 504"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-UI-01",
+    "before": null,
+    "values": [
+      "ScanViewModel / TargetScanApiClient",
+      "모의 결과 및 이전 결과 오인 방지",
+      "선택 시작 시 초기화. 빈 성공 응답은 무효 처리",
+      "빈 결과는 카드 숨김. 앱 제한 35초"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-UI-01",
+    "before": null,
+    "values": [
+      "앱 스캔 응답",
+      "HTTP 오류, 통신 실패, 잘못된 JSON",
+      "영어 안내 표시. 서버 상세 및 모의 결과 숨김. SCAN-APP-01~19"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-SUM-01",
+    "before": null,
+    "values": [
+      "ScanService / MAUI",
+      "0점과 미확인 구분",
+      "수량 2~6, 점수 0~10, 고유 순번과 좌표 검증",
+      "개별 점수만 전달하고 합산과 저장 생략. 일부 확인 시 partial"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-SUM-01",
+    "before": null,
+    "values": [
+      "Django 및 ImageAnalysisClient",
+      "판독 결과 없음, 점수 누락 또는 잘못된 수량·순번",
+      "판독기 미설정 503 SCORER_UNAVAILABLE, 결과 없음 422, 판독 오류 500, 빈 성공 응답 502"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-ZONE-01",
+    "before": null,
+    "values": [
+      "ColorTarget / ColorScorer",
+      "10개 동일 폭 영역, 중심점 기준",
+      "색 띠 순서·유효 좌표·요청 수 검사. 경계 일치 시 안쪽 점수",
+      "누락 None, 유효 외곽 0. 누락 순번 보존 후 확인된 항목만 반환"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-ZONE-01",
+    "before": null,
+    "values": [
+      "color_scoring.py",
+      "색상 배치 불일치 또는 모든 좌표 누락",
+      "TargetNotFoundError 또는 NO_RESULTS → 422. 공급 좌표가 요청 수 초과 시 내부 오류 500"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "DOC-REPORT-01",
+    "before": null,
+    "values": [
+      "Docs/Setting.bat 및 Agent/report.ps1",
+      "사용자별 JST 일일 오프라인 HTML 누적",
+      "고유 탭 ID, 잠금, 임시 파일 교체, 본문 이스케이프",
+      "중복 ID에 번호를 붙여 실패와 재시도를 함께 보존"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "DOC-REPORT-01",
+    "before": null,
+    "values": [
+      "일일 보고서 파일",
+      "기존 구조 손상, 잠금 또는 잘못된 입력",
+      "기존 HTML 유지, 원인 확인 후 재시도. DOC-REPORT-01"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-VALIDATE-01",
+    "before": null,
+    "values": [
+      "ScanService → ScanRequestValidator",
+      "이미지 누락·크기·형식·헤더·요청 수량",
+      "서비스에서 분석 호출 전 검증하고 성공 시 스트림 관리",
+      "실패 시 Python 호출 없이 공통 예외 처리"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-VALIDATE-01",
+    "before": null,
+    "values": [
+      "GlobalExceptionHandler",
+      "수량·이미지 검증 예외",
+      "기존 HTTP 상태 및 오류 문구 유지. SCAN-SUM-01, SCAN-API-01~05"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-EMPTY-01",
+    "before": null,
+    "values": [
+      "Django / ImageAnalysisClient / MAUI",
+      "전처리 후 판독기 미설정 또는 호출 불가",
+      "503 SCORER_UNAVAILABLE로 관리자 문의 안내. 판독 후 결과 없음은 422"
+    ]
+  }
+]

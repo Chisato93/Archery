@@ -8,6 +8,8 @@
 
 - **Prioritize Reuse** — For recurring problems, reuse proven design patterns and shared components to reduce duplicate implementations and save development, testing, and maintenance effort.
 
+- Keep scan controller actions focused on passing the bound request and cancellation token to the service and returning the result. The service validates input through a dedicated validator before opening the analysis stream. Map validation exceptions to public HTTP errors in the shared exception handler.
+
 ### SOLID
 
 - **DES-004 · SRP · Separate UI, Business Rules, and Data Access** — MAUI screens handle input and display state. ASP.NET Core endpoints handle HTTP requests and responses. Keep business rules such as schedule validation and record aggregation in separate code. Keep storage and communication changes isolated from the UI and business rules.

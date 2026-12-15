@@ -5,3 +5,9 @@ services:
       - "${ARCHERY_API_PORT:-8000}:8000"
     environment:
       CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-}"
+  docs:
+    profiles: ["docs"]
+    build: ./Docs
+    volumes:
+      - ./Docs:/docs
+    network_mode: none
