@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+/Docs/Info.Properties
 
 # Python and Django generated files
 __pycache__/
