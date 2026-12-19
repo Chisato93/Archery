@@ -1,197 +1,333 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:contracts="clr-namespace:Archery.App.Contracts"
              xmlns:vm="clr-namespace:Archery.App.ViewModels"
              x:Class="Archery.App.Views.Scan.ScanPage"
              x:DataType="vm:ScanViewModel"
-             Title="Target Scan"
-             BackgroundColor="#F7F8FA">
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#F6F7F9">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16,14,16,24" Spacing="14">
+    <Grid RowDefinitions="Auto,*">
+        <!-- App Top Header (.app-header) -->
+        <VerticalStackLayout Grid.Row="0" BackgroundColor="#FFFFFF" Spacing="0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="18,12">
+                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                    <Label Text="Target Scan"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="#162238" />
+                    <Label Text="Camera capture · Target impact analysis"
+                           FontSize="11"
+                           TextColor="#5A6577" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="Retake"
+                        IsVisible="{Binding HasResult}"
+                        BackgroundColor="#F6F7F9"
+                        TextColor="#1E325C"
+                        BorderColor="#E2E6EE"
+                        BorderWidth="1"
+                        CornerRadius="8"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        Padding="10,6"
+                        HeightRequest="34"
+                        VerticalOptions="Center"
+                        Command="{Binding RetakeCommand}" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#E2E6EE" />
+        </VerticalStackLayout>
 
-            <!-- Header -->
-            <VerticalStackLayout Spacing="2">
-                <Label Text="Target Scan"
-                       FontSize="22"
-                       FontAttributes="Bold"
-                       TextColor="#1F305E" />
-                <Label Text="Capture a target photo to detect arrow impacts and hits."
-                       FontSize="13"
-                       TextColor="#6B7280" />
-            </VerticalStackLayout>
+        <!-- Scrollable Screen Body (.screen-body) -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,14,16,20" Spacing="12">
 
-            <!-- Target-only Badge -->
-            <Border BackgroundColor="#E8EDF8"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 8"
-                    Padding="10,6"
-                    HorizontalOptions="Start">
-                <Label Text="Target Scan Only (v1)"
-                       FontSize="12"
-                       FontAttributes="Bold"
-                       TextColor="#1F305E" />
-            </Border>
+                <!-- .ondevice-pill -->
+                <Border BackgroundColor="#EEF2F8"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 8"
+                        Padding="10,6"
+                        HorizontalOptions="Start">
+                    <Label Text="⚡ Target Scan Only (v1) · Offline Fallback"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="#1E325C" />
+                </Border>
 
-            <!-- Circular Target Guide Frame -->
-            <Border BackgroundColor="#162238"
-                    Stroke="#1F305E"
-                    StrokeThickness="2"
-                    StrokeShape="RoundRectangle 16"
-                    HeightRequest="280"
-                    Padding="16">
-                <Grid>
-                    <Border WidthRequest="190"
-                            HeightRequest="190"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            Stroke="White"
-                            StrokeThickness="2.5"
-                            StrokeShape="Ellipse"
-                            BackgroundColor="Transparent">
-                        <Border WidthRequest="114"
-                                HeightRequest="114"
-                                HorizontalOptions="Center"
-                                VerticalOptions="Center"
-                                Stroke="#80FFFFFF"
-                                StrokeThickness="1.5"
-                                StrokeShape="Ellipse"
-                                BackgroundColor="Transparent">
-                            <BoxView WidthRequest="14"
-                                     HeightRequest="14"
-                                     CornerRadius="7"
-                                     Color="#D94E3B"
-                                     HorizontalOptions="Center"
-                                     VerticalOptions="Center" />
-                        </Border>
+                <!-- Step 1: Camera Guide (#scan-step-camera) -->
+                <VerticalStackLayout IsVisible="{Binding IsCameraStepVisible}" Spacing="12">
+                    <!-- .camera-box -->
+                    <Border BackgroundColor="#141B29"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            HeightRequest="310"
+                            Padding="18">
+                        <Grid>
+                            <!-- .guide-frame -->
+                            <Border Stroke="#D9FFFFFF"
+                                    StrokeThickness="1.5"
+                                    StrokeDashArray="6,4"
+                                    StrokeShape="RoundRectangle 10"
+                                    BackgroundColor="Transparent"
+                                    Margin="12,8,12,26">
+                                <!-- Circular Target Overlay -->
+                                <Grid HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Border WidthRequest="176"
+                                            HeightRequest="176"
+                                            Stroke="White"
+                                            StrokeThickness="2"
+                                            StrokeShape="Ellipse"
+                                            BackgroundColor="Transparent"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center">
+                                        <Border WidthRequest="108"
+                                                HeightRequest="108"
+                                                Stroke="#99FFFFFF"
+                                                StrokeThickness="1.5"
+                                                StrokeShape="Ellipse"
+                                                BackgroundColor="Transparent"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center">
+                                            <BoxView WidthRequest="14"
+                                                     HeightRequest="14"
+                                                     CornerRadius="7"
+                                                     Color="#C83E37"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center" />
+                                        </Border>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- .camera-hint -->
+                            <Border BackgroundColor="#99000000"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,5"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="End">
+                                <Label Text="Align the full circular target inside the frame"
+                                       TextColor="#FFFFFF"
+                                       FontSize="11"
+                                       HorizontalTextAlignment="Center" />
+                            </Border>
+
+                            <ActivityIndicator IsRunning="{Binding IsAnalyzing}"
+                                               IsVisible="{Binding IsAnalyzing}"
+                                               Color="#C83E37"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                        </Grid>
                     </Border>
 
-                    <Label Text="Align the full circular target inside the guide"
-                           TextColor="White"
-                           FontSize="12"
-                           HorizontalOptions="Center"
-                           VerticalOptions="End"
-                           HorizontalTextAlignment="Center" />
+                    <!-- Arrow Count Selector Card (.panel) -->
+                    <Border BackgroundColor="#FFFFFF"
+                            Stroke="#E2E6EE"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="14,12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label Text="Arrows per Round"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="#162238" />
+                                <Label Text="{Binding SelectedArrowCountText}"
+                                       FontSize="11"
+                                       TextColor="#5A6577" />
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                <Button Text="2"
+                                        WidthRequest="40"
+                                        HeightRequest="34"
+                                        Padding="0"
+                                        CornerRadius="8"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="#FFFFFF"
+                                        TextColor="#162238"
+                                        BorderColor="#E2E6EE"
+                                        BorderWidth="1"
+                                        Command="{Binding SelectArrowCountCommand}"
+                                        CommandParameter="2">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsArrow2Selected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#1E325C" />
+                                            <Setter Property="TextColor" Value="#FFFFFF" />
+                                            <Setter Property="BorderColor" Value="#1E325C" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="4"
+                                        WidthRequest="40"
+                                        HeightRequest="34"
+                                        Padding="0"
+                                        CornerRadius="8"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="#FFFFFF"
+                                        TextColor="#162238"
+                                        BorderColor="#E2E6EE"
+                                        BorderWidth="1"
+                                        Command="{Binding SelectArrowCountCommand}"
+                                        CommandParameter="4">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsArrow4Selected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#1E325C" />
+                                            <Setter Property="TextColor" Value="#FFFFFF" />
+                                            <Setter Property="BorderColor" Value="#1E325C" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="6"
+                                        WidthRequest="40"
+                                        HeightRequest="34"
+                                        Padding="0"
+                                        CornerRadius="8"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="#FFFFFF"
+                                        TextColor="#162238"
+                                        BorderColor="#E2E6EE"
+                                        BorderWidth="1"
+                                        Command="{Binding SelectArrowCountCommand}"
+                                        CommandParameter="6">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsArrow6Selected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#1E325C" />
+                                            <Setter Property="TextColor" Value="#FFFFFF" />
+                                            <Setter Property="BorderColor" Value="#1E325C" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
 
-                    <ActivityIndicator IsRunning="{Binding IsAnalyzing}"
-                                       IsVisible="{Binding IsAnalyzing}"
-                                       Color="#D94E3B"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
-                </Grid>
-            </Border>
-
-            <!-- Arrow Count Selector (2 / 4 / 6) -->
-            <Border BackgroundColor="White"
-                    Stroke="#E5E7EB"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,12">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Label Text="Arrows"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="#111827"
-                           VerticalOptions="Center" />
-                    <HorizontalStackLayout Grid.Column="1" Spacing="6">
-                        <Button Text="2"
-                                BackgroundColor="White"
-                                TextColor="#1F305E"
-                                BorderColor="#1F305E"
+                    <!-- .action-row -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Pick from Gallery"
+                                BackgroundColor="#FFFFFF"
+                                TextColor="#162238"
+                                BorderColor="#E2E6EE"
                                 BorderWidth="1"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="2" />
-                        <Button Text="4"
-                                BackgroundColor="#1F305E"
-                                TextColor="White"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="4" />
-                        <Button Text="6"
-                                BackgroundColor="White"
-                                TextColor="#1F305E"
-                                BorderColor="#1F305E"
-                                BorderWidth="1"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="6" />
-                    </HorizontalStackLayout>
-                </Grid>
-            </Border>
-
-            <Label Text="{Binding SelectedArrowCountText}"
-                   FontSize="12"
-                   TextColor="#6B7280"
-                   HorizontalTextAlignment="End" />
-
-            <!-- Capture / Gallery Actions -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button Text="Gallery"
-                        BackgroundColor="White"
-                        TextColor="#1F305E"
-                        BorderColor="#1F305E"
-                        BorderWidth="1"
-                        CornerRadius="10"
-                        HeightRequest="46"
-                        Command="{Binding PickFromGalleryCommand}" />
-                <Button Grid.Column="1"
-                        Text="Capture &amp; Analyze"
-                        BackgroundColor="#D94E3B"
-                        TextColor="White"
-                        FontAttributes="Bold"
-                        CornerRadius="10"
-                        HeightRequest="46"
-                        Command="{Binding CaptureFromCameraCommand}" />
-            </Grid>
-
-            <!-- Status Message -->
-            <Label Text="{Binding StatusMessage}"
-                   FontSize="13"
-                   TextColor="#4B5563"
-                   HorizontalTextAlignment="Center" />
-
-            <!-- Result Preview List -->
-            <Border IsVisible="{Binding HasResult}"
-                    BackgroundColor="White"
-                    Stroke="#E5E7EB"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,12">
-                <VerticalStackLayout Spacing="8">
-                    <Label Text="Scan Result Preview"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="#1F305E" />
-                    <CollectionView ItemsSource="{Binding DetectedShots}"
-                                    SelectionMode="None">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="contracts:TargetScanShotDto">
-                                <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
-                                    <Label Text="{Binding ArrowOrder, StringFormat='#{0}'}"
-                                           FontAttributes="Bold"
-                                           TextColor="#111827"
-                                           VerticalOptions="Center" />
-                                    <Label Grid.Column="1"
-                                           Text="{Binding Direction, StringFormat='  Direction: {0}'}"
-                                           TextColor="#4B5563"
-                                           VerticalOptions="Center" />
-                                    <Label Grid.Column="2"
-                                           Text="{Binding IsHit, StringFormat='Hit: {0}'}"
-                                           FontAttributes="Bold"
-                                           TextColor="#1F305E"
-                                           VerticalOptions="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                                CornerRadius="10"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                HeightRequest="44"
+                                Command="{Binding PickFromGalleryCommand}" />
+                        <Button Grid.Column="1"
+                                Text="Capture &amp; Analyze"
+                                BackgroundColor="#C83E37"
+                                TextColor="#FFFFFF"
+                                CornerRadius="10"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                HeightRequest="44"
+                                Command="{Binding CaptureFromCameraCommand}" />
+                    </Grid>
                 </VerticalStackLayout>
-            </Border>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <!-- Step 2: Scan Result Detail (#scan-result / .shot-detail) -->
+                <VerticalStackLayout IsVisible="{Binding HasResult}" Spacing="12">
+                    <Border BackgroundColor="#FFFFFF"
+                            Stroke="#E2E6EE"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Detected Target Impacts"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#162238" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding ResultSummaryText}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#C83E37"
+                                       VerticalOptions="Center" />
+                            </Grid>
+
+                            <!-- 5-Color Target Canvas (.shot-target) -->
+                            <GraphicsView x:Name="ScanTargetCanvas"
+                                          Drawable="{Binding TargetDrawable}"
+                                          HeightRequest="220"
+                                          WidthRequest="220"
+                                          HorizontalOptions="Center" />
+
+                            <!-- Editable Shot Table (.shot-detail table) -->
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="42,*,56" BackgroundColor="#EEF2F8" Padding="8,6">
+                                    <Label Text="Shot" FontSize="12" FontAttributes="Bold" TextColor="#162238" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="1" Text="Direction" FontSize="12" FontAttributes="Bold" TextColor="#162238" HorizontalTextAlignment="Center" />
+                                    <Label Grid.Column="2" Text="Hit" FontSize="12" FontAttributes="Bold" TextColor="#162238" HorizontalTextAlignment="Center" />
+                                </Grid>
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetectedShots}" Spacing="6">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:EditableScanShotItem">
+                                            <Grid ColumnDefinitions="42,*,56"
+                                                  ColumnSpacing="8"
+                                                  Padding="6,4"
+                                                  BackgroundColor="#F6F7F9">
+                                                <Label Text="{Binding ArrowOrder, StringFormat='#{0}'}"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#162238"
+                                                       VerticalOptions="Center"
+                                                       HorizontalTextAlignment="Center" />
+                                                <Picker Grid.Column="1"
+                                                        ItemsSource="{Binding AllDirections}"
+                                                        SelectedItem="{Binding Direction}"
+                                                        TextColor="#162238" />
+                                                <Button Grid.Column="2"
+                                                        Text="{Binding HitSymbol}"
+                                                        WidthRequest="48"
+                                                        HeightRequest="36"
+                                                        CornerRadius="8"
+                                                        BackgroundColor="#1E325C"
+                                                        TextColor="#FFFFFF"
+                                                        FontAttributes="Bold"
+                                                        Command="{Binding ToggleHitCommand}">
+                                                    <Button.Triggers>
+                                                        <DataTrigger TargetType="Button" Binding="{Binding IsHit}" Value="True">
+                                                            <Setter Property="BackgroundColor" Value="#C83E37" />
+                                                        </DataTrigger>
+                                                    </Button.Triggers>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+
+                            <!-- .shot-detail-actions -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Button Text="Retake"
+                                        BackgroundColor="#FFFFFF"
+                                        TextColor="#162238"
+                                        BorderColor="#E2E6EE"
+                                        BorderWidth="1"
+                                        CornerRadius="10"
+                                        FontAttributes="Bold"
+                                        HeightRequest="44"
+                                        Command="{Binding RetakeCommand}" />
+                                <Button Grid.Column="1"
+                                        Text="Register"
+                                        BackgroundColor="#C83E37"
+                                        TextColor="#FFFFFF"
+                                        FontAttributes="Bold"
+                                        CornerRadius="10"
+                                        HeightRequest="44"
+                                        Command="{Binding RegisterCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Status Message -->
+                <Label Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       TextColor="#5A6577"
+                       HorizontalTextAlignment="Center" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

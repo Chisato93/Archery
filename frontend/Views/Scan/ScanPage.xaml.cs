@@ -8,5 +8,8 @@ public partial class ScanPage : ContentPage
     {
         InitializeComponent();
         BindingContext = viewModel;
+
+        viewModel.TargetRedrawRequested += () => ScanTargetCanvas.Invalidate();
+        viewModel.RegisterCompletedRequested += message => DisplayAlertAsync("Scan Registered", message, "OK");
     }
 }
