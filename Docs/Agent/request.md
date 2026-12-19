@@ -9,8 +9,21 @@ Follow these steps when handling a user request.
 ## Code Change Approval
 
 1. **Explain the proposed change and its expected impact.** Before applying code, show what will change and why. Trace the relevant callers and dependencies, then tell the user which files, components, or flows are expected to be affected and how. Include indirect effects on shared code, API contracts, stored data, configuration, or tests where relevant. Identify which connections are confirmed and which effects are estimates or still need verification.
-2. **Ask three O/X questions together.** Start at 0/3. Number three clear statements about why the change is needed, what problem it prevents and what would happen without it. Use realistic scenarios and avoid syntax trivia. Accept O (true) or X (false) in order.
-3. **Keep correct answers.** Grade each response with a brief explanation tied to the change. Show cumulative progress out of three. For each incorrect answer, ask one fresh O/X question about that concept. Present all replacements together. Keep unanswered questions pending. Repeat until the user has three correct answers in total.
+2. **Ask three O/X questions together.** Start at 0/3. Use the current working tree to verify the relevant components and their relationships.
+   Ask one numbered statement per topic, in this order. Accept O (true) or X (false) in order.
+
+   1. **Reason for the change.** Describe a concrete problem and what the user would experience if the behavior stayed the same.
+   2. **Current project structure.** Name actual project components and test who owns a responsibility or how data or control passes between them.
+   3. **Impact on the structure.** Describe a specific scenario after the proposed change. Ask how it would affect a caller, a dependency,
+      a shared contract or a test, or which behavior would stay the same.
+
+   Make each statement independently answerable. Distinguish existing behavior from proposed behavior.
+   Avoid syntax trivia, file-name recall and generic design claims. Resolve uncertain dependencies before using them in a question.
+
+3. **Keep correct answers.** Grade each response briefly. For structural questions, trace the relevant path using actual component or file names
+   and explain why the proposed change affects or preserves that behavior. Show cumulative progress out of three.
+   For each incorrect answer, ask one fresh O/X question on the same topic and concept. Present all replacements together.
+   Keep unanswered questions pending. Repeat until the user has three correct answers in total.
 4. **Apply the approved proposal.** Wait for 3/3 before editing project source files, staging, committing, or otherwise registering the proposed code. Stop the quiz at 3/3. Preserve progress across turns for the same proposal. Explain material scope changes and start a new set for a new proposal.
 
 ## Source Line Length
