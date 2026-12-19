@@ -20,12 +20,11 @@ about their next training session.
 
 | Component | Technology / Target | Purpose |
 | --- | --- | --- |
-| Backend | ASP.NET Core | APIs, application logic, and data storage and retrieval |
+| Scanning | OpenCvSharp4 | On-device target analysis and scoring |
 | Frontend | .NET MAUI | Mobile screens and user interactions |
 | Distribution | Android APK | An installable application for Android devices |
 
-The .NET MAUI app will communicate with the ASP.NET Core backend through
-APIs to manage schedules, records, lessons, and other application data.
+Android scanning works offline. The ASP.NET Core and Python projects remain available for algorithm comparisons.
 
 ## Planned Features
 
@@ -68,40 +67,34 @@ APIs to manage schedules, records, lessons, and other application data.
 - Support comparisons across different periods.
 - Help users identify areas for improvement and plan future training.
 
-## Current Development Status
+## Android offline scan
 
-Docker Compose runs the ASP.NET Core API. The initial API provides a
-health endpoint. The Android frontend is a .NET MAUI project in `frontend/`.
-
-## Running Locally
-
-Start Docker Desktop, then run the following from the project root:
+Install .NET 10 with the MAUI Android workload, Android SDK 36 and JDK 21.
+Run from the repository root. The app needs no Docker, server or API URL.
 
 ```sh
-docker compose up --build
-curl http://localhost:8000/api/health/
+dotnet build frontend/Archery.App.csproj -c Release -t:SignAndroidPackage -p:RunAOTCompilation=false -p:PublishTrimmed=false
+adb install -r frontend/bin/Release/net10.0-android/com.archery.app-Signed.apk
 ```
 
-Docker Compose loads the optional root `.env` file. Copy `.env.example`
-to customize the host API port or allow specific browser origins.
+Choose 2–6 arrows, then use Gallery or Capture & Analyze. Include the full
+ten-zone color target. JPEG and PNG inputs are limited to 10 MiB and 24 MP.
+The detector uses orange/red fletchings and visible shafts. Occlusion,
+lighting and target markings can affect results. Verify each estimated score.
+Only confirmed shots appear. Their numbers follow image position, not shooting time.
+Cancellation takes effect between processing steps. No training history is saved.
 
-### Android frontend
+The Android runtime packages target arm64-v8a and x86_64. Their native libraries
+raise XA0141 for 16 KB pages. Check device compatibility before distribution.
+Use `-p:OpenCvProbe=true` only for the separate OpenCV diagnostic app.
 
-Install the .NET 10 SDK, Android SDK, and JDK 21. Install the MAUI Android
-workload with `dotnet workload install maui-android` if it is missing.
+### Regression checks
 
-Run these commands from the repository root. Start an Android emulator
-before running the second command.
+On Windows run `dotnet run --project tests/ScanClient/ScanClient.csproj`.
+It generates `tests/ScanClient/bin/Debug/net10.0/two-arrows.png` using
+[the test chart](frontend/public/mock-target.png). Transfer it to a phone.
+In airplane mode select 2 arrows and the file. Expect two scores of 8.
+Select 4 for the same photo to check the partial result (2/4).
 
-```sh
-dotnet build frontend/Archery.App.csproj
-dotnet build frontend/Archery.App.csproj -t:Run
-```
-
-The Debug app connects to `http://10.0.2.2:8000/` on the standard Android
-emulator. With the API running, tap **Check API connection** to call
-`/api/health/`. For a physical device, pass
-`-p:ArcheryApiUrl=http://<host-lan-ip>:8000/` to the build command.
-If you change `ARCHERY_API_PORT` in `.env`, pass the matching emulator URL
-through `ArcheryApiUrl` when building the app. For Release, pass an HTTPS
-URL through the same property.
+[Backend reference](backend/SCAN.md) remains optional. The Android app
+does not use the legacy web demo, Docker Compose or its environment variables.

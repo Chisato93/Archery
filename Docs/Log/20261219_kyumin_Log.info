@@ -1,0 +1,21 @@
+[CV-001] 2026-12-19 15:30:26 JST | O/X 3/3
+frontend/{App.cs,Archery.App.csproj,Platforms/Android/OpenCvProbePage.cs}, Docs/JSON/kyumin_{Project,Error,Test}.json
+Git 이름 대체. OpenCvSharp5 Android 404 후 4.13.0 및 Sdcb 선택. dotnet build -t:SignAndroidPackage -p:OpenCvProbe=true
+최초 XA4301 중복, XA0141 16KB 경고. 중복 제거 후 재빌드 오류 0, XA0141 2건. adb 재설치 및 새 실행 PASS 76/1/961.
+4KB x86_64 에뮬레이터 통과. ARM64 실기기 미연결, 16KB 미검증. Docs/Merge.bat --check 75건 통과.
+Docs/Evidence/20261219_kyumin.html#CV-001
+Docs/Evidence/20261219_kyumin.html#CV-001-2
+
+[SCAN-OFFLINE-01] 2026-12-19 17:00:30 JST | O/X 3/3 | Git 이름 대체
+frontend/{Archery.App.csproj,Contracts,Services,ViewModels,Views,Platforms/Android/AndroidManifest.xml,MauiProgram.cs,MainPage.cs}, tests/ScanClient, README.md, Docs/{Agent/design.md,JSON/kyumin_*}
+서버 통신 제거, 기기 내 OpenCV 분석 및 부분 채점. dotnet run --project tests/ScanClient/ScanClient.csproj: PNG 과녁 검출 실패(Python 동일), 6점 오인식 → 41건 통과. JPEG 9점 오인식, 간격 실험 7점 → 단면 보완 후 PASS 45.
+Debug INTERNET 자동 추가. README Release 빌드 성공, XA0141 2건. adb 비행기 모드 x86_64 갤러리 2/2 각 8점, 카메라 비과녁 정상. 실사 2.jpeg 부재, ARM64 및 16 KB 미검증. Docs/Merge.bat --check 91건 통과.
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-2
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-3
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-4
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-5
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-6
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-7
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-8
+Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-9

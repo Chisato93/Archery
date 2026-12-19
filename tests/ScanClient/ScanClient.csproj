@@ -6,8 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyMetadata Include="ArcheryApiUrl" Value="https://test.invalid/" />
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260627" />
     <Compile Include="../../frontend/Contracts/TargetScanContracts.cs" />
-    <Compile Include="../../frontend/Services/*TargetScanApiClient.cs" />
+    <Compile Include="../../frontend/Services/Scan/*.cs" />
+    <None Include="../../frontend/public/mock-target.png" CopyToOutputDirectory="PreserveNewest" Link="mock-target.png" />
   </ItemGroup>
 </Project>

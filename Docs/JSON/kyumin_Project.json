@@ -176,5 +176,47 @@
       "전처리 후 판독기 미설정 또는 호출 불가",
       "503 SCORER_UNAVAILABLE로 관리자 문의 안내. 판독 후 결과 없음은 422"
     ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "CV-001",
+    "before": null,
+    "values": [
+      "Android OpenCvProbe",
+      "일반 스캔 앱에 실험용 런타임 혼입",
+      "별도 앱 ID, 조건부 진단 화면. SCAN-OFFLINE-01부터 일반 앱도 패키지 사용. PNG를 복원하고 회색 76, 외곽선 1개, 면적 961 확인",
+      "테스트 앱에서만 PASS 또는 FAIL 표시"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "CV-002",
+    "before": null,
+    "values": [
+      "OpenCvProbePage",
+      "네이티브 로드 실패 또는 예상값 불일치",
+      "FAIL과 원인 표시, ArcheryCV 로그 확인 후 ABI 패키징 및 버전 점검"
+    ]
+  },
+  {
+    "sheet": "Defensive Logic",
+    "id": "SCAN-OFFLINE-01",
+    "before": null,
+    "values": [
+      "Android ScanViewModel → ITargetScanService → OpenCV",
+      "비행기 모드 단독 채점. 중복 요청, 초과 입력, 오검출 방지",
+      "2~6발, 10 MiB, 24 MP, 단일 실행. 동심원 및 5색 검증. 후보 초과 거부",
+      "검증된 개별 점수만 반환. Release 에뮬레이터 2발 확인, 실사 정확도 및 16KB 호환 미확인"
+    ]
+  },
+  {
+    "sheet": "Exception Handling",
+    "id": "SCAN-OFFLINE-01",
+    "before": null,
+    "values": [
+      "TargetScanService / ScanViewModel",
+      "손상 이미지, 미검출, 부분 인식, 취소, 장치 예외",
+      "이전 결과 제거, 확인된 화살 번호 유지. Error 스캔 SCAN-OFFLINE-01~11 참조"
+    ]
   }
 ]

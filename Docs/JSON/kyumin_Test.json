@@ -139,5 +139,58 @@
       "Django → ScanController",
       "미설정 503, 결과 없음 422, 구버전 빈 성공 응답 502, 확인된 0점 200. Docs/Evidence/20261215_kyumin.html#SCAN-EMPTY-01"
     ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "CV-001",
+    "before": null,
+    "values": [
+      "Android OpenCV 단독 검증",
+      "Android SDK 및 MAUI, x86_64 가상 기기와 ARM64 기기",
+      "1. dotnet build frontend/Archery.App.csproj -t:SignAndroidPackage -p:OpenCvProbe=true\n2. 두 ABI의 libOpenCvSharpExtern.so 포함 확인\n3. 서명 APK 설치 후 Archery CV Test 실행",
+      "64×64 PNG의 회색값, 외곽선 개수 및 면적",
+      "PASS, 76, 1, 961. Docs/Evidence/20261219_kyumin.html#CV-001 Docs/Evidence/20261219_kyumin.html#CV-001-2"
+    ]
+  },
+  {
+    "sheet": "스캔",
+    "id": "SCAN-OFFLINE-01",
+    "before": null,
+    "values": [
+      "로컬 분석 및 점수 경계",
+      "Windows .NET 10, mock-target.png",
+      "1. dotnet run --project tests/ScanClient/ScanClient.csproj\n2. JPEG·PNG 및 경계·취소 확인",
+      "PASS 45. 2/2와 2/4. 시도별 기록 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-2 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-3 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-4 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-5 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-6 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-7 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-8"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SCAN-OFFLINE-01",
+    "before": null,
+    "values": [
+      "비행기 모드 채점",
+      "README Release APK 및 two-arrows.png",
+      "1. 비행기 모드, Wi-Fi 끄기\n2. 2발 선택 후 Gallery에서 샘플 선택\n3. 과녁 없는 장면 촬영",
+      "ScanPage → TargetScanService → ScanPage",
+      "2/2, 각 8점. 이후 기존 결과 제거 및 과녁 미검출 안내. Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-9"
+    ]
+  },
+  {
+    "sheet": "Integration",
+    "id": "SETUP-USER-01",
+    "before": [
+      "사용자별 작업 기록",
+      "임시 .env.example, Setting.bat, Info.Properties.example",
+      "1. 개인 파일 없이 실행 후 빈 양식 확인\n2. 누락·중복·잘못된 이름 거부 확인\n3. 영문 및 한글 계정으로 각 2회 실행",
+      "Docs/Setting.bat, 로컬 설정, Log, Evidence",
+      "개인 설정과 기존 환경값 유지, 로그 2개와 검증 파일 4개 확인. Docs/Evidence/20261215/chisato93_properties-test_002527.txt"
+    ],
+    "values": [
+      "사용자별 작업 기록",
+      "임시 .env.example, Setting.bat, Info.Properties.example",
+      "1. 개인 파일 없이 실행 후 빈 양식 확인\n2. 누락·중복·잘못된 이름 거부 확인\n3. 영문 및 한글 계정으로 각 2회 실행",
+      "Docs/Setting.bat, 로컬 설정, Log, Evidence",
+      "개인 설정과 기존 환경값 유지, 로그 2개와 검증 파일 4개 확인. Docs/Evidence/20261215/kyumin_properties-test_002527.txt"
+    ]
   }
 ]

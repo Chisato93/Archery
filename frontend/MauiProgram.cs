@@ -11,7 +11,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
-        builder.Services.AddSingleton<ITargetScanApiClient, TargetScanApiClient>();
+        builder.Services.AddSingleton<ITargetScanService, TargetScanService>();
         builder.Services.AddTransient<ScanViewModel>();
         builder.Services.AddTransient<ScanPage>();
 

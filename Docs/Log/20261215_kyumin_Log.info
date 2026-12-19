@@ -25,14 +25,14 @@
 내용  사용자명 입력·재사용, 날짜와 이름별 로그, 실행별 Evidence, .env 갱신 수정
 검증  격리한 Windows 임시 폴더에서 cmd.exe /d /c Docs\Setting.bat 4회 실행
 결과  기존 .env 병합 시 File.Replace 오류 재현 후 수정. 사용자 2명, 로그 2개, 검증 자료 4개 및 기존 값 유지 확인.
-근거  Docs/Evidence/20261215/chisato93_setting-test_001958.txt
+근거  Docs/Evidence/20261215/kyumin_setting-test_001958.txt (원본 파일 미포함)
 
 
 [SETUP-PROPERTIES-01] 2026-12-15 00:25 JST | O/X 3/3 | 설정 전 Git 사용자명 사용
 변경  Docs/Setting.bat, Docs/Info.Properties.example, .gitignore, AGENTS.md, Docs/Agent/request.md, Test.xlsx, Project.xlsx, Error.xlsx
 내용  사용자명 프롬프트 대신 개인 Info.Properties에서 UserAccount 읽기
 검증  Windows 임시 폴더에서 cmd.exe /d /c Docs\Setting.bat 10회. 양식 생성, 잘못된 입력 차단, 계정 2개와 .env 병합 통과.
-근거  Docs/Evidence/20261215/chisato93_properties-test_002527.txt
+근거  Docs/Evidence/20261215/kyumin_properties-test_002527.txt (원본 파일 미포함)
 
 [DOC-MERGE-01] 2026-12-15 00:37 JST | O/X 3/3
 변경  Docs/Setting.bat, Merge.bat, merge_documents.py, requirements.txt, tests, JSON, AGENTS.md, Docs/Agent/request.md, .gitignore

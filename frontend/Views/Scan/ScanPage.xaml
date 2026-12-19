@@ -17,7 +17,7 @@
                        FontSize="22"
                        FontAttributes="Bold"
                        TextColor="#1F305E" />
-                <Label Text="Capture or choose a photo to check target detection."
+                <Label Text="Capture or choose a full color target. Review each estimated score."
                        FontSize="13"
                        TextColor="#6B7280" />
             </VerticalStackLayout>
@@ -28,7 +28,7 @@
                     StrokeShape="RoundRectangle 8"
                     Padding="10,6"
                     HorizontalOptions="Start">
-                <Label Text="Target Scan Only (v1)"
+                <Label Text="Offline scoring"
                        FontSize="12"
                        FontAttributes="Bold"
                        TextColor="#1F305E" />
@@ -82,54 +82,14 @@
                 </Grid>
             </Border>
 
-            <!-- Arrow Count Selector (2 / 4 / 6) -->
-            <Border BackgroundColor="White"
-                    Stroke="#E5E7EB"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,12">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Label Text="Arrows"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="#111827"
-                           VerticalOptions="Center" />
-                    <HorizontalStackLayout Grid.Column="1" Spacing="6">
-                        <Button Text="2"
-                                BackgroundColor="White"
-                                TextColor="#1F305E"
-                                BorderColor="#1F305E"
-                                BorderWidth="1"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="2" />
-                        <Button Text="4"
-                                BackgroundColor="#1F305E"
-                                TextColor="White"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="4" />
-                        <Button Text="6"
-                                BackgroundColor="White"
-                                TextColor="#1F305E"
-                                BorderColor="#1F305E"
-                                BorderWidth="1"
-                                CornerRadius="8"
-                                HeightRequest="36"
-                                Command="{Binding SelectArrowCountCommand}"
-                                CommandParameter="6" />
-                    </HorizontalStackLayout>
-                </Grid>
-            </Border>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="Arrow count" FontAttributes="Bold" VerticalOptions="Center" TextColor="#111827" />
+                <Picker Grid.Column="1" Title="Arrows" WidthRequest="108"
+                        BackgroundColor="White" TextColor="#1F305E"
+                        ItemsSource="{Binding Counts}" IsEnabled="{Binding CanSelect}"
+                        SelectedItem="{Binding SelectedArrowCount, Mode=TwoWay}" />
+            </Grid>
 
-            <Label Text="{Binding SelectedArrowCountText}"
-                   FontSize="12"
-                   TextColor="#6B7280"
-                   HorizontalTextAlignment="End" />
-
-            <!-- Capture / Gallery Actions -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button Text="Gallery"
                         BackgroundColor="White"
@@ -149,7 +109,7 @@
                         Command="{Binding CaptureFromCameraCommand}" />
             </Grid>
 
-            <!-- Status Message -->
+            <Button Text="Cancel analysis" IsVisible="{Binding CanCancel}" Command="{Binding CancelCommand}" />
             <Label Text="{Binding StatusMessage}"
                    FontSize="13"
                    TextColor="#4B5563"
@@ -167,10 +127,9 @@
                            FontSize="14"
                            FontAttributes="Bold"
                            TextColor="#1F305E" />
-                    <CollectionView ItemsSource="{Binding DetectedShots}"
-                                    SelectionMode="None">
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="contracts:TargetScanShotDto">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetectedShots}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="contracts:TargetShot">
                                 <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
                                     <Label Text="{Binding ArrowOrder, StringFormat='#{0}'}"
                                            FontAttributes="Bold"
@@ -187,8 +146,8 @@
                                            VerticalOptions="Center" />
                                 </Grid>
                             </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 

@@ -1,97 +1,78 @@
-using System.Net;
-using System.Text.Json;
 using Archery.App.Services;
+using OpenCvSharp;
 
-var handler = new Stub();
-using var http = new HttpClient(handler);
-var api = new TargetScanApiClient(http);
-if (http.Timeout != TimeSpan.FromSeconds(35)) throw new Exception("Timeout");
+int passed = 0;
+void Check(bool condition, string name)
+{
+    if (!condition) throw new InvalidOperationException(name);
+    passed++;
+}
 
-foreach (var (status, code, notice) in new[]
+var ring = new Ring(new(0, 0), 100, 100, 0);
+Check(ColorTarget.Score(ring, 1, new(0, 0)) is { Direction: "Center", Score: 10 }, "center");
+for (int i = 1; i <= 10; i++)
 {
-    (400, "MISSING_FIELD", "Choose a photo"),
-    (400, "INVALID_FORMAT", "Cannot read"),
-    (413, "FILE_SIZE_EXCEEDED", "10 MB"),
-    (415, "UNSUPPORTED_FORMAT", "JPEG or PNG"),
-    (422, "ANALYSIS_FAILED", "Target not detected"),
-    (500, "INTERNAL_SERVER_ERROR", "could not process"),
-    (502, "BAD_GATEWAY", "invalid response"),
-    (503, "SCORER_UNAVAILABLE", "Scoring is not configured on the server"),
-    (503, "SERVICE_UNAVAILABLE", "unavailable"),
-    (504, "GATEWAY_TIMEOUT", "timed out"),
-    (400, "UNKNOWN", "scan failed")
-})
-{
-    handler.Status = status;
-    handler.Body = JsonSerializer.Serialize(new { code, message = "private detail" });
-    await Check(notice);
+    Check(ColorTarget.Score(ring, 1, new(10 * i, 0)) is { Direction: "Clock3" } s && s.Score == 11 - i, $"boundary {i}");
+    Check(ColorTarget.Score(ring, 1, new(10 * i + .001, 0))?.Score == 10 - i, $"outside {i}");
 }
-handler.Body = "<html>private detail</html>";
-await Check("scan failed");
-handler.Status = 200;
-await Check("invalid response");
-handler.Body = """{"status":"preprocessed","expectedCount":4,"detectedCount":0,"shots":[]}""";
-await Check("invalid response");
-handler.Body = """{"status":"partial","expectedCount":4,"detectedCount":0,"shots":[]}""";
-await Check("invalid response");
-handler.Body = """{"shots":[]}""";
-await Check("invalid response");
-handler.Body = """{"shots":[{}]}""";
-await Check("invalid response");
-var scores = new[] { 10, 9, 0, 7 }.Select((score, i) =>
-    new { arrowOrder = i + 1, direction = "Center", normalizedX = 0, normalizedY = 0, score }).ToArray();
-handler.Body = JsonSerializer.Serialize(new { status = "completed", expectedCount = 4, detectedCount = 4, shots = scores });
-await Check("Analysis complete. 4/4 confirmed.", "Score: 10");
-var partial = new { status = "partial", expectedCount = 4, detectedCount = 1, shots = new[] { scores[2] } };
-handler.Body = JsonSerializer.Serialize(partial);
-await Check("1/4 confirmed. Unconfirmed: 3.", "Score: 0");
-foreach (var invalid in new[]
+Check(ColorTarget.Score(ring, 2, new(double.NaN, 5)) is null, "invalid");
+var service = new TargetScanService();
+var path = Path.Combine(AppContext.BaseDirectory, "mock-target.png");
+using var mock = Cv2.ImRead(path);
+using var prepared = TargetPreprocessor.Prepare(mock, default) ?? throw new Exception("missing rings");
+using var hsv = new Mat();
+Cv2.CvtColor(prepared, hsv, ColorConversionCodes.BGR2HSV);
+var target = ColorTarget.Detect(hsv) ?? throw new Exception("missing color bands");
+for (int i = 0; i <= 10; i++)
+    Check(ColorTarget.Score(target, 1, target.Center + new Pixel(20 * i + 10, 0))?.Score == 10 - i, $"sample zone {i}");
+
+async Task<Archery.App.Contracts.TargetScanResult> Scan(byte[] bytes, int count = 4)
 {
-    partial with { status = "completed" }, partial with { detectedCount = 2 }, partial with { shots = new[] { scores[2] with { score = -1 } } },
-    partial with { expectedCount = 3 }, partial with { shots = new[] { scores[2], scores[2] }, detectedCount = 2 },
-    partial with { shots = new[] { scores[2] with { score = 11 } } }
-})
-{
-    handler.Body = JsonSerializer.Serialize(invalid);
-    await Check("invalid response");
+    using var stream = new MemoryStream(bytes);
+    return await service.AnalyzeAsync(stream, count);
 }
-handler.Failure = new HttpRequestException();
-await Check("Cannot reach");
-handler.Failure = new TaskCanceledException();
-await Check("timed out");
+
+Check((await Scan([])).Notice.StartsWith("Cannot read"), "empty");
+Check((await Scan([1, 2, 3])).Shots.Count == 0, "invalid image");
+Check((await Scan(new byte[10485761])).Notice.Contains("10 MB"), "size");
+Check((await Scan([], 7)).Notice.Contains("2 to 6"), "count");
+Check((await Scan(File.ReadAllBytes(path))).Notice.StartsWith("No arrows"), "no arrows");
+using var blank = new Mat(100, 200, MatType.CV_8UC3, Scalar.White);
+Check((await Scan(blank.ToBytes(".jpg"))).Notice.StartsWith("Target not"), "no target");
+using var chart = new Mat();
+Cv2.Resize(mock, chart, new Size(1200, 1600));
+foreach (int sign in new[] { -1, 1 })
+{
+    var tail = new Point(600 + 400 * sign, 800);
+    Cv2.Line(chart, tail, new Point(600 + 125 * sign, 800), new Scalar(65, 65, 65), 9);
+    Cv2.Rectangle(chart, new Rect(tail.X - 26, tail.Y - 12, 52, 24), new Scalar(0, 128, 255), -1);
+}
+var png = chart.ToBytes(".png");
+File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, "two-arrows.png"), png);
+var full = await Scan(png, 2);
+Console.WriteLine(full.Notice);
+foreach (var shot in full.Shots) Console.WriteLine(shot);
+Check(full.Shots.Count == 2 && full.Shots.All(s => s.Score == 8), "2 confirmed");
+Check((await Scan(png, 4)).Notice.Contains("2/4"), "partial");
+
+using var tilted = new Mat();
+Cv2.Resize(chart, tilted, new Size(960, 1600));
+var angled = await Scan(tilted.ToBytes(".png"), 2);
+Console.WriteLine($"Tilted: {angled.Notice} {string.Join(",", angled.Shots.Select(s => s.Score))}");
+Check(angled.Shots.Count == 2 && angled.Shots.All(s => s.Score == 8), "ellipse correction");
+var jpeg = await Scan(chart.ToBytes(".jpg"), 2);
+foreach (var s in jpeg.Shots) Console.WriteLine(s);
+Console.WriteLine($"JPEG: {jpeg.Notice} {string.Join(",", jpeg.Shots.Select(s => s.Score))}");
+Check(jpeg.Shots.Count == 2 && jpeg.Shots.All(s => s.Score == 8), "JPEG");
 using var cancel = new CancellationTokenSource();
 cancel.Cancel();
 try
 {
-    await api.AnalyzeTargetAsync(new MemoryStream(), "scan.png", new(), cancel.Token);
-    throw new Exception("Expected cancellation");
+    using var stream = new MemoryStream(png);
+    await service.AnalyzeAsync(stream, 2, cancel.Token);
+    throw new Exception("not cancelled");
 }
-catch (OperationCanceledException)
-{
-    Console.WriteLine("Cancellation propagated");
-}
-
-// Check both the visible text and the absence of placeholder results.
-// Example: a timeout has no shots and never displays the server message.
-async Task Check(string expected, string? shot = null)
-{
-    var result = await api.AnalyzeTargetAsync(new MemoryStream([1]), "scan.png", new());
-    if (result.Notice.Contains("Total score", StringComparison.OrdinalIgnoreCase)) throw new Exception(result.Notice);
-    if (!result.Notice.Contains(expected) || result.Notice.Contains("private detail") || result.Shots?.First().ResultText != shot)
-        throw new Exception(result.Notice);
-    Console.WriteLine(result.Notice);
-}
-
-sealed class Stub : HttpMessageHandler
-{
-    public int Status { get; set; }
-    public string Body { get; set; } = "";
-    public Exception? Failure { get; set; }
-
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (Failure != null) throw Failure;
-        return Task.FromResult(new HttpResponseMessage((HttpStatusCode)Status) { Content = new StringContent(Body) });
-    }
-}
+catch (OperationCanceledException) { passed++; }
+Cv2.Rectangle(chart, new Rect(574, 388, 52, 24), new Scalar(0, 128, 255), -1);
+Check((await Scan(chart.ToBytes(".png"), 2)).Shots.Count == 0, "too many tails");
+Console.WriteLine($"PASS {passed}");

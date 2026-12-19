@@ -13,6 +13,10 @@ public sealed class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+#if OPENCV_PROBE
+        return new Window(new NavigationPage(new OpenCvProbePage()));
+#else
         return new Window(new NavigationPage(_scanPage));
+#endif
     }
 }

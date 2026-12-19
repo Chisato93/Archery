@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "sheet": "목차",
+    "id": "K-005",
+    "before": null,
+    "values": [
+      "Android",
+      "오프라인 영상 분석 검증",
+      "APK 권한과 합성 표적 회귀 검사",
+      "2026-12-19",
+      "K-005 오프라인 영상 분석 검증",
+      "원리: 앱 빌드와 실제 네이티브 연산을 각각 확인한다.",
+      "예: Release APK 권한 확인 후 비행기 모드에서 합성 과녁 두 발을 각각 8점으로 확인한다.",
+      "PNG와 JPEG를 함께 검증한다. 압축으로 선분이 늘어날 때 화살 끝 단면과 색상 경계를 확인한다.",
+      "한계: 합성 표적 결과는 실물 정확도나 16 KB 페이지 호환성을 보증하지 않는다.",
+      "https://developer.android.com/guide/practices/page-sizes",
+      "https://github.com/sdcb/opencvsharp-mini-runtime",
+      "README.md 및 Docs/Evidence/20261219_kyumin.html#SCAN-OFFLINE-01-9"
+    ]
+  }
+]

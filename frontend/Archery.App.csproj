@@ -11,14 +11,26 @@
     <ApplicationTitle>Archery</ApplicationTitle>
     <ApplicationId>com.archery.app</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidNeedsInternetPermission>false</AndroidNeedsInternetPermission>
+    <ApplicationVersion>2</ApplicationVersion>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
-    <ArcheryApiUrl Condition="'$(ArcheryApiUrl)' == '' and '$(Configuration)' == 'Debug'">http://10.0.2.2:8000/</ArcheryApiUrl>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(OpenCvProbe)' == 'true'">
+    <ApplicationId>com.archery.app.cvprobe</ApplicationId>
+    <ApplicationTitle>Archery CV Test</ApplicationTitle>
+    <DefineConstants>$(DefineConstants);OPENCV_PROBE</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260627" />
+    <PackageReference Include="Sdcb.OpenCvSharp4.mini.runtime.android-arm64" Version="4.13.0.45" />
+    <PackageReference Include="Sdcb.OpenCvSharp4.mini.runtime.android-x64" Version="4.13.0.45" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-    <AssemblyMetadata Include="ArcheryApiUrl" Value="$(ArcheryApiUrl)" />
   </ItemGroup>
 </Project>

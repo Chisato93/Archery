@@ -2,6 +2,10 @@
 
 ## Current Project Structure
 
+- Android scans run locally through ITargetScanService. Keep image processing off the UI thread.
+  Return confirmed shots in image order and preserve gaps. Compare against known positions as well as the reference backend.
+  Verify the signed APK offline and inspect its merged permissions when changing Android packages.
+
 ## Design Entries in Project.xlsx
 
 ### Architecture
@@ -20,7 +24,7 @@
 
 - **DES-007 · ISP · Define Interfaces Around Consumer Needs** — Give the schedule view only the operations needed to read schedules. Put operations for other tasks, such as editing schedules or saving training records, in interfaces for those tasks.
 
-- **DES-008 · DIP · Inject External Dependencies** — Inject API clients into MAUI presentation logic and repositories into ASP.NET Core business logic. Configure the concrete HTTP and database implementations at each app's entry point so tests can substitute them.
+- **DES-008 · DIP · Inject External Dependencies** — Inject scan services into MAUI presentation logic and repositories into ASP.NET Core business logic. Configure the concrete HTTP and database implementations at each app's entry point so tests can substitute them.
 
 ### Design Documentation
 

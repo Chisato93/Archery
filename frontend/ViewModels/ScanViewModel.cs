@@ -9,28 +9,32 @@ namespace Archery.App.ViewModels;
 
 public sealed class ScanViewModel : INotifyPropertyChanged
 {
-    private readonly ITargetScanApiClient _apiClient;
+    private readonly ITargetScanService _scanService;
 
-    private int _selectedArrowCount = TargetScanEndpoints.DefaultArrows;
+    private CancellationTokenSource? _analysis;
+    private int _selectedArrowCount = ArrowCount.Default;
     private bool _isAnalyzing;
     private string _statusMessage = "Align the target inside the circular guide, then capture or pick a photo.";
     private bool _hasResult;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public ObservableCollection<TargetScanShotDto> DetectedShots { get; } = [];
+    public ObservableCollection<TargetShot> DetectedShots { get; } = [];
+
+    public IReadOnlyList<int> Counts { get; } = Enumerable.Range(ArrowCount.Min, ArrowCount.Max - ArrowCount.Min + 1).ToArray();
 
     public int SelectedArrowCount
     {
         get => _selectedArrowCount;
         set
         {
-            if (SetProperty(ref _selectedArrowCount, value))
-                OnPropertyChanged(nameof(SelectedArrowCountText));
+            if (value is < ArrowCount.Min or > ArrowCount.Max) return;
+            SetProperty(ref _selectedArrowCount, value);
         }
     }
 
-    public string SelectedArrowCountText => $"Selected: {SelectedArrowCount} arrows";
+    public bool CanSelect => !IsAnalyzing;
+    public bool CanCancel => _analysis is not null;
 
     public bool IsAnalyzing
     {
@@ -38,6 +42,7 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         private set
         {
             if (!SetProperty(ref _isAnalyzing, value)) return;
+            OnPropertyChanged(nameof(CanSelect));
             ((Command)CaptureFromCameraCommand).ChangeCanExecute();
             ((Command)PickFromGalleryCommand).ChangeCanExecute();
         }
@@ -55,25 +60,17 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         private set => SetProperty(ref _hasResult, value);
     }
 
-    public ICommand SelectArrowCountCommand { get; }
+    public ICommand CancelCommand { get; }
     public ICommand CaptureFromCameraCommand { get; }
     public ICommand PickFromGalleryCommand { get; }
 
-    public ScanViewModel(ITargetScanApiClient apiClient)
+    public ScanViewModel(ITargetScanService scanService)
     {
-        _apiClient = apiClient;
+        _scanService = scanService;
 
-        SelectArrowCountCommand = new Command<string>(SelectArrowCount);
+        CancelCommand = new Command(() => _analysis?.Cancel());
         CaptureFromCameraCommand = new Command(async () => await ScanPhotoAsync(true), () => !IsAnalyzing);
         PickFromGalleryCommand = new Command(async () => await ScanPhotoAsync(false), () => !IsAnalyzing);
-    }
-
-    private void SelectArrowCount(string? countText)
-    {
-        if (int.TryParse(countText, out int count))
-        {
-            SelectedArrowCount = Math.Clamp(count, TargetScanEndpoints.MinArrows, TargetScanEndpoints.MaxArrows);
-        }
     }
 
     // Clear previous results before opening the picker and keep one scan active.
@@ -104,11 +101,13 @@ public sealed class ScanViewModel : INotifyPropertyChanged
 
             await using var stream = await photo.OpenReadAsync();
             StatusMessage = "Analyzing image...";
-            var options = new TargetScanRequestOptions(ExpectedArrowCount: SelectedArrowCount);
-            var result = await _apiClient.AnalyzeTargetAsync(stream, photo.FileName, options);
-            if (result.Shots is not null)
-                foreach (var shot in result.Shots)
-                    DetectedShots.Add(shot);
+            using var cancellation = new CancellationTokenSource();
+            _analysis = cancellation;
+            OnPropertyChanged(nameof(CanCancel));
+            var result = await _scanService.AnalyzeAsync(stream, SelectedArrowCount, cancellation.Token);
+            cancellation.Token.ThrowIfCancellationRequested();
+            foreach (var shot in result.Shots)
+                DetectedShots.Add(shot);
 
             HasResult = DetectedShots.Count > 0;
             StatusMessage = result.Notice;
@@ -127,6 +126,8 @@ public sealed class ScanViewModel : INotifyPropertyChanged
         }
         finally
         {
+            _analysis = null;
+            OnPropertyChanged(nameof(CanCancel));
             IsAnalyzing = false;
         }
     }
